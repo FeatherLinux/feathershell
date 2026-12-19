@@ -87,7 +87,7 @@ build tree can stand in for an install.
 ## Settings
 
 FeatherShell's own settings are stored with plain `QSettings` in
-`~/.config/feathershell/feathershell.conf` and changed with the Settings app.
+`~/.config/feathershell/feathershell.conf` and changed with FeatherShell Settings.
 They don't depend on KDE or KWin, so they stay put if FeatherShell moves to
 its own compositor later. (Early builds used `~/.config/feathershellrc`, which
 gets moved over automatically.) Changes apply right away to the shell, the title bars, and Qt
@@ -107,7 +107,7 @@ Shortcuts are registered with KDE's global shortcuts service:
 | Super+A | Control Center |
 | Super+N | Notification Center |
 
-Change them in Settings → Keyboard.
+Change them in FeatherShell Settings → Keyboard.
 
 ## Known limits
 

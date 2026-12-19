@@ -5,7 +5,7 @@ import org.feathershell
 import qs
 
 // The desktop wallpaper for one screen, on the background layer under all
-// windows. Settings come from the Wallpaper service (Settings > Wallpaper).
+// windows. Settings come from the Wallpaper service (FeatherShell Settings > Wallpaper).
 PanelWindow {
     id: root
     required property var modelData

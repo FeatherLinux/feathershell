@@ -41,7 +41,7 @@ ShellRoot {
     // Provide the global-menu registrar from startup, so apps export their menus.
     AppMenuService {}
 
-    // System-wide keys (KDE global shortcuts; rebind in Settings > Keyboard).
+    // System-wide keys (KDE global shortcuts; rebind in FeatherShell Settings > Keyboard).
     GlobalShortcut {
         name: "launcher"; text: "Show Launcher"; defaultKey: "Meta+Space"
         onActivated: ShellState.toggleLauncher()

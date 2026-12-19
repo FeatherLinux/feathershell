@@ -81,12 +81,24 @@ LazyLoader {
                     else if (dx > 60) win.goTo(win.page - 1);
                 }
             }
-            WheelHandler {
+            // Scrolling turns the page. Wheel only: clicks go to the tiles.
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.NoButton
                 property real acc: 0
+                property real turnedAt: 0
                 onWheel: e => {
-                    acc += e.angleDelta.y + e.angleDelta.x;
-                    if (acc <= -120) { win.goTo(win.page + 1); acc = 0; }
-                    else if (acc >= 120) { win.goTo(win.page - 1); acc = 0; }
+                    // Mouse wheels send 120 per notch; touchpads send small steps.
+                    // One page per gesture: ignore the rest of a swipe for a moment.
+                    const now = Date.now();
+                    if (now - turnedAt < 400) { turnedAt = now; acc = 0; return; }
+                    const d = Math.abs(e.angleDelta.x) > Math.abs(e.angleDelta.y) ? e.angleDelta.x : e.angleDelta.y;
+                    acc += d;
+                    if (Math.abs(acc) >= 120) {
+                        win.goTo(win.page + (acc < 0 ? 1 : -1));
+                        acc = 0;
+                        turnedAt = now;
+                    }
                 }
             }
 

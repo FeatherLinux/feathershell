@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import org.feathershell
 
-// User settings, from ~/.config/feathershell/feathershell.conf (shared with FeatherShell
-// Settings and the platform theme; changes apply live).
+// User settings, from ~/.config/feathershell/feathershell.conf (shared with
+// FeatherShell Settings and the platform theme; changes apply live).
 Singleton {
     readonly property bool darkMode: FeatherSettings.darkMode
     readonly property color accentColor: FeatherSettings.accentColor

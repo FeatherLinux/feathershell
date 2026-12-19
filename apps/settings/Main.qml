@@ -12,7 +12,7 @@ Window {
     minimumWidth: 720
     minimumHeight: 460
     visible: true
-    title: sections.find(s => s.id === page)?.name ?? "Settings"
+    title: sections.find(s => s.id === page)?.name ?? "FeatherShell Settings"
     color: Theme.window
 
     readonly property var sections: [
