@@ -44,6 +44,19 @@ public:
     bool doNotDisturb() const;
     void setDoNotDisturb(bool on);
 
+    // Wallpaper: an image (a file, or a KDE-style wallpaper package folder)
+    // or a solid color.
+    QString wallpaperType() const; // "image" or "color"
+    void setWallpaperType(const QString &t);
+    QString wallpaperPath() const; // empty: the default wallpaper
+    void setWallpaperPath(const QString &p);
+    QColor wallpaperColor() const;
+    void setWallpaperColor(const QColor &c);
+    QString wallpaperFill() const; // "fill", "fit" or "center"
+    void setWallpaperFill(const QString &f);
+    bool wallpaperDimInDarkMode() const;
+    void setWallpaperDimInDarkMode(bool on);
+
     static QColor defaultAccent() { return QColor(0x0a, 0x84, 0xff); }
 
 Q_SIGNALS:

@@ -21,6 +21,7 @@ Window {
         { id: "sound", name: "Sound", icon: "audio-volume-high", color: "#ff375f", component: sound, gap: true },
         { id: "displays", name: "Displays", icon: "monitor", color: "#0a84ff", component: displays },
         { id: "appearance", name: "Appearance", icon: "color-picker", color: "#1d1d1f", component: appearance, gap: true },
+        { id: "wallpaper", name: "Wallpaper", icon: "preferences-desktop-wallpaper", color: "#32ade6", component: wallpaper },
         { id: "dock", name: "Desktop & Dock", icon: "view-app-grid-symbolic", color: "#1d1d1f", component: dock },
         { id: "notifications", name: "Notifications", icon: "notifications", color: "#ff3b30", component: notifications },
         { id: "keyboard", name: "Keyboard", icon: "input-keyboard-virtual", color: "#8e8e93", component: keyboard, gap: true },
@@ -32,6 +33,7 @@ Window {
     Component { id: sound; SoundPage {} }
     Component { id: displays; DisplaysPage {} }
     Component { id: appearance; AppearancePage {} }
+    Component { id: wallpaper; WallpaperPage {} }
     Component { id: dock; DockPage {} }
     Component { id: notifications; NotificationsPage {} }
     Component { id: keyboard; KeyboardPage {} }

@@ -15,6 +15,7 @@ qt_add_qml_module(feathershellplugin
         globalshortcut.h globalshortcut.cpp
         network.h network.cpp
         settings.h settings.cpp
+        wallpaper.h wallpaper.cpp
 )
 target_link_libraries(feathershellplugin PRIVATE
     feathershellcommon

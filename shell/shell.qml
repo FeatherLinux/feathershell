@@ -7,6 +7,7 @@ import Quickshell.Io
 import org.feathershell
 import qs
 import qs.services
+import qs.background
 import qs.bar
 import qs.dock
 import qs.controlcenter
@@ -14,7 +15,12 @@ import qs.launcher
 import qs.notifications
 
 ShellRoot {
-    // One menu bar and dock per monitor
+    // Wallpaper, menu bar and dock on every monitor
+    Variants {
+        model: Quickshell.screens
+        Background {}
+    }
+
     Variants {
         model: Quickshell.screens
         TopBar {}

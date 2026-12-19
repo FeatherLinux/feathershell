@@ -157,3 +157,18 @@ bool FeatherConfig::showWorkspaces() const { return read("MenuBar/ShowWorkspaces
 void FeatherConfig::setShowWorkspaces(bool on) { write("MenuBar/ShowWorkspaces", on); }
 bool FeatherConfig::doNotDisturb() const { return read("Notifications/DoNotDisturb", false).toBool(); }
 void FeatherConfig::setDoNotDisturb(bool on) { write("Notifications/DoNotDisturb", on); }
+
+QString FeatherConfig::wallpaperType() const { return read("Wallpaper/Type", QStringLiteral("image")).toString(); }
+void FeatherConfig::setWallpaperType(const QString &t) { write("Wallpaper/Type", t); }
+QString FeatherConfig::wallpaperPath() const { return read("Wallpaper/Path", QString()).toString(); }
+void FeatherConfig::setWallpaperPath(const QString &p) { write("Wallpaper/Path", p); }
+QColor FeatherConfig::wallpaperColor() const
+{
+    const QColor c(QLatin1Char('#') + read("Wallpaper/Color", QStringLiteral("1c4a7a")).toString());
+    return c.isValid() ? c : QColor(0x1c, 0x4a, 0x7a);
+}
+void FeatherConfig::setWallpaperColor(const QColor &c) { write("Wallpaper/Color", c.name().mid(1)); }
+QString FeatherConfig::wallpaperFill() const { return read("Wallpaper/Fill", QStringLiteral("fill")).toString(); }
+void FeatherConfig::setWallpaperFill(const QString &f) { write("Wallpaper/Fill", f); }
+bool FeatherConfig::wallpaperDimInDarkMode() const { return read("Wallpaper/DimInDarkMode", false).toBool(); }
+void FeatherConfig::setWallpaperDimInDarkMode(bool on) { write("Wallpaper/DimInDarkMode", on); }

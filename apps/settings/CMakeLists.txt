@@ -11,6 +11,7 @@ qt_add_qml_module(feathershell-settings
         SoundPage.qml
         DisplaysPage.qml
         AppearancePage.qml
+        WallpaperPage.qml
         DockPage.qml
         NotificationsPage.qml
         KeyboardPage.qml
