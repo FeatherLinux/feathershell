@@ -20,9 +20,11 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.namespace: "feathershell-bar"
+    BackgroundEffect.blurRegion: Region { item: barBg }
     WlrLayershell.layer: WlrLayer.Top
 
     Rectangle {
+        id: barBg
         anchors.fill: parent
         color: Theme.barBg
         Behavior on color { ColorAnimation { duration: Theme.anim } }
@@ -73,6 +75,6 @@ PanelWindow {
         anchorItem: logoBtn
         barWindow: bar
         open: ShellState.menu === "feather" && ShellState.menuScreen === bar.screenName
-        onDismissed: if (ShellState.menu === "feather") ShellState.menu = ""
+        onDismissed: ShellState.dismissMenu("feather")
     }
 }

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.widgets
@@ -14,29 +13,35 @@ LazyLoader {
     PanelWindow {
         id: win
 
+        // Full-screen and transparent: a click anywhere outside the column closes it.
         screen: ShellState.screenByName(ShellState.overlayScreen)
-        anchors { top: true; right: true; bottom: true }
-        margins { top: 4; right: 4; bottom: 8 }
-        exclusionMode: ExclusionMode.Normal
-        implicitWidth: 380 + 24
+        anchors { top: true; right: true; bottom: true; left: true }
+        exclusionMode: ExclusionMode.Ignore
         color: "transparent"
+        BackgroundEffect.blurRegion: Region { item: dateCard; radius: Theme.radiusLarge }
 
         WlrLayershell.namespace: "feathershell-notificationcenter"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-        HyprlandFocusGrab {
-            active: true
-            windows: [win]
-            onCleared: ShellState.dismiss("notifications")
+        MouseArea {
+            anchors.fill: parent
+            onClicked: ShellState.dismiss("notifications")
         }
 
         SystemClock { id: clock; precision: SystemClock.Minutes }
 
         Item {
-            anchors.fill: parent
-            anchors.margins: 12
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.topMargin: Theme.barHeight + 6
+            anchors.rightMargin: 8
+            anchors.bottomMargin: 12
+            width: 380
             focus: true
+
+            MouseArea { anchors.fill: parent } // keep clicks inside the column
             Keys.onEscapePressed: ShellState.notificationCenterOpen = false
 
             ColumnLayout {
@@ -45,6 +50,7 @@ LazyLoader {
 
                 // Date widget
                 GlassRect {
+                    id: dateCard
                     Layout.fillWidth: true
                     Layout.preferredHeight: 96
                     radius: Theme.radiusLarge

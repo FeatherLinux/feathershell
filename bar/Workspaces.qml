@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
 import qs
 import qs.services
 
@@ -12,11 +11,11 @@ RowLayout {
     Layout.rightMargin: 8
 
     Repeater {
-        model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === root.screenName)
+        model: Windows.workspaces.filter(w => !w.monitor || w.monitor === root.screenName)
 
         Rectangle {
             required property var modelData
-            readonly property bool current: modelData.id === modelData.monitor?.activeWorkspace?.id
+            readonly property bool current: modelData.current
             Layout.preferredHeight: 7
             Layout.preferredWidth: current ? 18 : 7
             radius: 3.5

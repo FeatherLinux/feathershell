@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.services
 
 // Shared UI state: which popup or overlay is open, and on which screen.
 Singleton {
@@ -18,7 +19,10 @@ Singleton {
     // Screen that overlays (launcher, control center, ...) open on.
     property string overlayScreen: ""
 
-    readonly property string focusedScreen: Hyprland.focusedMonitor?.name ?? ""
+    // KWin doesn't expose the focused output to clients; use the first screen.
+    readonly property string focusedScreen: Windows.hyprland
+        ? (Hyprland.focusedMonitor?.name ?? "")
+        : (Quickshell.screens[0]?.name ?? "")
 
     function screenByName(name) {
         return Quickshell.screens.find(s => s.name === name) ?? Quickshell.screens[0];
@@ -31,7 +35,24 @@ Singleton {
         menu = "";
     }
 
+    // Popups close themselves on any outside click, including a click on the
+    // bar button that opened them. Remember that, so the same click doesn't
+    // reopen the menu.
+    // Set by `debug openMenu`: menus opened without a click can't grab input.
+    property bool debugNoGrab: false
+    property string _lastDismissedMenu: ""
+    property real _lastMenuDismissAt: 0
+
+    function dismissMenu(name) {
+        if (menu !== name) return;
+        _lastDismissedMenu = name;
+        _lastMenuDismissAt = Date.now();
+        menu = "";
+    }
+
     function toggleMenu(name, screenName) {
+        if (menu === "" && _lastDismissedMenu === name && Date.now() - _lastMenuDismissAt < 300)
+            return;
         const wasOpen = menu === name && menuScreen === screenName;
         closeAll();
         if (!wasOpen) {

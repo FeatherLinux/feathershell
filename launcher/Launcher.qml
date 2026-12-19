@@ -20,6 +20,7 @@ LazyLoader {
         color: "transparent"
 
         WlrLayershell.namespace: "feathershell-launcher"
+        BackgroundEffect.blurRegion: Region { item: panel; radius: 16 }
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 

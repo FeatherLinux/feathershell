@@ -30,24 +30,37 @@ ShellRoot {
     NotificationCenter {}
     NotificationPopups {}
 
+    // KWin: provide the global-menu registrar from startup, so apps export
+    // their menus (needs the FeatherShell Qt plugin; see bin/feathershell).
+    LazyLoader {
+        active: Windows.kwin
+        source: "services/KWinAppMenu.qml"
+    }
+
     // Hyprland binds: bind = SUPER, SPACE, global, feathershell:launcher
-    GlobalShortcut {
-        appid: "feathershell"
-        name: "launcher"
-        description: "Toggle the app launcher"
-        onPressed: ShellState.toggleLauncher()
-    }
-    GlobalShortcut {
-        appid: "feathershell"
-        name: "controlcenter"
-        description: "Toggle Control Center"
-        onPressed: ShellState.toggleControlCenter()
-    }
-    GlobalShortcut {
-        appid: "feathershell"
-        name: "notifications"
-        description: "Toggle the notification center"
-        onPressed: ShellState.toggleNotificationCenter()
+    // (On KWin, bind keys to `qs -c feathershell ipc call launcher toggle`.)
+    LazyLoader {
+        active: Windows.hyprland
+        Scope {
+            GlobalShortcut {
+                appid: "feathershell"
+                name: "launcher"
+                description: "Toggle the app launcher"
+                onPressed: ShellState.toggleLauncher()
+            }
+            GlobalShortcut {
+                appid: "feathershell"
+                name: "controlcenter"
+                description: "Toggle Control Center"
+                onPressed: ShellState.toggleControlCenter()
+            }
+            GlobalShortcut {
+                appid: "feathershell"
+                name: "notifications"
+                description: "Toggle the notification center"
+                onPressed: ShellState.toggleNotificationCenter()
+            }
+        }
     }
 
     // CLI: qs -c feathershell ipc call launcher toggle
@@ -67,10 +80,17 @@ ShellRoot {
 
     IpcHandler {
         target: "debug"
+        function state(): string {
+            return JSON.stringify({ menu: ShellState.menu, menuScreen: ShellState.menuScreen,
+                focused: ShellState.focusedScreen, screens: Quickshell.screens.map(s => s.name),
+                activeApp: Windows.activeAppId, menuService: Windows.activeMenuService });
+        }
+        // e.g. `debug openMenu global-0` opens the focused app's first menu
+        function openMenu(name: string): void { ShellState.debugNoGrab = name !== ""; ShellState.toggleMenu(name, ShellState.focusedScreen); }
         function toplevels(): string {
             return JSON.stringify(Windows.toplevels.map(t => ({
-                addr: t.address, app: Windows.appIdOf(t), title: t.title,
-                ws: t.workspace?.name ?? null, wl: t.wayland?.appId ?? null
+                app: Windows.appIdOf(t), title: Windows.titleOf(t),
+                minimized: Windows.isMinimized(t), active: Windows.isActive(t)
             })));
         }
     }

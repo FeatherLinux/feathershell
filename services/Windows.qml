@@ -1,98 +1,43 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import Quickshell.Wayland
 
-// Hyprland window helpers for the dock and menus. "Minimized" windows are
-// parked on the special workspace `special:minimized` (yellow traffic light).
+// Window management for the dock and menus. Delegates to a compositor
+// backend: HyprWindows on Hyprland, KWinWindows everywhere else (KWin).
 Singleton {
     id: root
 
-    readonly property string minimizedWorkspace: "special:minimized"
-    readonly property var toplevels: Hyprland.toplevels.values
+    readonly property bool hyprland: (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "") !== ""
+    readonly property bool kwin: !hyprland
 
-    readonly property string activeAppId: ToplevelManager.activeToplevel?.appId
-        ?? appIdOf(Hyprland.activeToplevel)
-    readonly property string activeTitle: ToplevelManager.activeToplevel?.title
-        ?? Hyprland.activeToplevel?.title ?? ""
+    Component { id: hyprBackend; HyprWindows {} }
+    Component { id: kwinBackend; KWinWindows {} }
+    readonly property var backend: (hyprland ? hyprBackend : kwinBackend).createObject(root)
 
-    function appIdOf(t) {
-        if (!t) return "";
-        return t.wayland?.appId || t.lastIpcObject?.class || "";
-    }
+    readonly property var toplevels: backend.toplevels
+    readonly property string activeAppId: backend.activeAppId
+    readonly property string activeTitle: backend.activeTitle
+    readonly property string activeMenuService: backend.activeMenuService
+    readonly property string activeMenuPath: backend.activeMenuPath
+    readonly property bool canFloat: backend.canFloat
+    readonly property bool canCenter: backend.canCenter
+    readonly property var workspaces: backend.workspaces
 
-    function isMinimized(t) {
-        return t?.workspace?.name === minimizedWorkspace;
-    }
-
-    function addr(t) {
-        const a = String(t.address);
-        return a.startsWith("0x") ? a : "0x" + a;
-    }
-
-    function sameApp(a, b) {
-        return a && b && a.toLowerCase() === b.toLowerCase();
-    }
-
-    function windowsFor(appId) {
-        return toplevels.filter(t => sameApp(appIdOf(t), appId));
-    }
-
-    // Hyprland 0.57 dispatches are Lua expressions (hl.dsp.*).
-    function dispatch(expr) {
-        Hyprland.dispatch(expr);
-    }
-    function sel(t) {
-        return `'address:${addr(t)}'`;
-    }
-
-    function focus(t) {
-        if (isMinimized(t)) restore(t);
-        else dispatch(`hl.dsp.focus({ window = ${sel(t)} })`);
-    }
-
-    function restore(t) {
-        const ws = Hyprland.focusedWorkspace?.id ?? 1;
-        dispatch(`hl.dsp.window.move({ workspace = ${ws}, window = ${sel(t)} })`);
-        dispatch(`hl.dsp.focus({ window = ${sel(t)} })`);
-    }
-
-    function minimize(t) {
-        dispatch(`hl.dsp.window.move({ workspace = '${minimizedWorkspace}', follow = false, window = ${sel(t)} })`);
-    }
-
-    function close(t) {
-        dispatch(`hl.dsp.window.close({ window = ${sel(t)} })`);
-    }
-
-    // Active-window actions used by the bar's Window menu.
-    function minimizeActive() {
-        dispatch(`hl.dsp.window.move({ workspace = '${minimizedWorkspace}', follow = false })`);
-    }
-    function zoomActive() { dispatch("hl.dsp.window.fullscreen({ mode = 'maximized' })"); }
-    function fullscreenActive() { dispatch("hl.dsp.window.fullscreen()"); }
-    function floatActive() { dispatch("hl.dsp.window.float({ action = 'toggle' })"); }
-    function centerActive() { dispatch("hl.dsp.window.center()"); }
-    function closeActive() { dispatch("hl.dsp.window.close()"); }
-    function focusWorkspace(id) { dispatch(`hl.dsp.focus({ workspace = ${id} })`); }
-
-    function quitApp(appId) {
-        for (const t of windowsFor(appId)) close(t);
-    }
-
-    // Workspace membership isn't always pushed; refresh on window events.
-    Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (["openwindow", "closewindow", "movewindow", "movewindowv2", "windowtitle"].includes(event.name))
-                refresh.restart();
-        }
-    }
-
-    Timer {
-        id: refresh
-        interval: 50
-        onTriggered: Hyprland.refreshToplevels()
-    }
+    function appIdOf(t) { return backend.appIdOf(t); }
+    function titleOf(t) { return backend.titleOf(t); }
+    function isMinimized(t) { return backend.isMinimized(t); }
+    function isActive(t) { return backend.isActive(t); }
+    function windowsFor(appId) { return backend.windowsFor(appId); }
+    function focus(t) { backend.focus(t); }
+    function restore(t) { backend.restore(t); }
+    function minimize(t) { backend.minimize(t); }
+    function close(t) { backend.close(t); }
+    function quitApp(appId) { backend.quitApp(appId); }
+    function minimizeActive() { backend.minimizeActive(); }
+    function zoomActive() { backend.zoomActive(); }
+    function fullscreenActive() { backend.fullscreenActive(); }
+    function floatActive() { backend.floatActive(); }
+    function centerActive() { backend.centerActive(); }
+    function closeActive() { backend.closeActive(); }
+    function focusWorkspace(id) { backend.focusWorkspace(id); }
 }

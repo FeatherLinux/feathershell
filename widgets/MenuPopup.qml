@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs
 
 // Dropdown menu under a bar item.
@@ -17,8 +17,14 @@ PopupWindow {
     property bool above: false   // open upward (dock menus)
     signal dismissed()
 
-    visible: open
     color: "transparent"
+    // The compositor closes a grabbing popup on any outside click (works on
+    // both KWin and Hyprland).
+    grabFocus: !ShellState.debugNoGrab
+    onOpenChanged: visible = open
+    onVisibleChanged: if (!visible && open) dismissed()
+    Component.onCompleted: visible = open
+    BackgroundEffect.blurRegion: Region { item: glass; radius: 10 }
     implicitWidth: menuWidth + 24
     implicitHeight: column.implicitHeight + 12 + 24
 
@@ -28,15 +34,8 @@ PopupWindow {
     anchor.edges: Edges.Top | Edges.Left
     anchor.gravity: above ? (Edges.Top | Edges.Right) : (Edges.Bottom | Edges.Right)
 
-    // Clicking anywhere else closes the menu; clicks on the bar stay with the
-    // bar so its buttons can switch menus.
-    HyprlandFocusGrab {
-        active: root.visible
-        windows: [root, root.barWindow]
-        onCleared: root.dismissed()
-    }
-
     GlassRect {
+        id: glass
         anchors.fill: parent
         anchors.margins: 12
         radius: 10

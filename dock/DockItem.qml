@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs
 import qs.services
@@ -13,6 +12,7 @@ Item {
     property real size: 52
     property var dockWindow
     property bool menuOpen: false
+    property real menuDismissedAt: 0
 
     readonly property bool trash: app?.trash === true
     readonly property var windows: app?.windows ?? []
@@ -78,7 +78,11 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onClicked: m => {
-            if (m.button === Qt.RightButton) root.menuOpen = !root.menuOpen;
+            if (m.button === Qt.RightButton) {
+                // the right-click that dismissed the menu shouldn't reopen it
+                if (!root.menuOpen && Date.now() - root.menuDismissedAt < 300) return;
+                root.menuOpen = !root.menuOpen;
+            }
             else if (m.button === Qt.MiddleButton) root.launch();
             else root.activate();
         }
@@ -99,7 +103,7 @@ Item {
             return;
         }
         // Already focused: cycle through this app's windows.
-        const activeIdx = visibleWindows.findIndex(w => w === Hyprland.activeToplevel);
+        const activeIdx = visibleWindows.findIndex(w => Windows.isActive(w));
         const next = activeIdx >= 0 ? visibleWindows[(activeIdx + 1) % visibleWindows.length] : visibleWindows[0];
         Windows.focus(next);
     }
@@ -108,7 +112,7 @@ Item {
         if (trash) return [{ text: "Open", action: () => launch() },
                            { text: "Empty Trash", action: () => ShellState.run("gio trash --empty") }];
         const items = windows.map(w => ({
-            text: (Windows.isMinimized(w) ? "◇ " : "") + (w.title || name),
+            text: (Windows.isMinimized(w) ? "◇ " : "") + (Windows.titleOf(w) || name),
             action: () => Windows.focus(w)
         }));
         if (items.length) items.push({ separator: true });
@@ -128,6 +132,6 @@ Item {
         menuWidth: 220
         open: root.menuOpen
         items: root.menuItems
-        onDismissed: root.menuOpen = false
+        onDismissed: { root.menuOpen = false; root.menuDismissedAt = Date.now(); }
     }
 }

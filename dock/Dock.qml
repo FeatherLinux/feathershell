@@ -31,6 +31,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.namespace: "feathershell-dock"
+    BackgroundEffect.blurRegion: Region { item: shelf; radius: Theme.radiusLarge }
     WlrLayershell.layer: WlrLayer.Top
 
     // Only the shelf (or a thin strip when hidden) takes input.

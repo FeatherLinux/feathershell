@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.widgets
@@ -14,28 +13,33 @@ LazyLoader {
     PanelWindow {
         id: win
 
+        // Full-screen and transparent: a click anywhere outside the panel closes it.
         screen: ShellState.screenByName(ShellState.overlayScreen)
-        anchors { top: true; right: true }
-        margins { top: 4; right: 4 }
-        exclusionMode: ExclusionMode.Normal
-        implicitWidth: 340 + 24
-        implicitHeight: layout.implicitHeight + 24 + 24
+        anchors { top: true; right: true; bottom: true; left: true }
+        exclusionMode: ExclusionMode.Ignore
         color: "transparent"
+        BackgroundEffect.blurRegion: Region { item: panel; radius: Theme.radiusLarge }
 
         WlrLayershell.namespace: "feathershell-controlcenter"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-        HyprlandFocusGrab {
-            active: true
-            windows: [win]
-            onCleared: ShellState.dismiss("controlcenter")
+        MouseArea {
+            anchors.fill: parent
+            onClicked: ShellState.dismiss("controlcenter")
         }
 
         GlassRect {
-            anchors.fill: parent
-            anchors.margins: 12
+            id: panel
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: Theme.barHeight + 6
+            anchors.rightMargin: 8
+            width: 340
+            height: layout.implicitHeight + 24
             radius: Theme.radiusLarge
+
+            MouseArea { anchors.fill: parent } // keep clicks inside the panel
             focus: true
             Keys.onEscapePressed: ShellState.controlCenterOpen = false
 

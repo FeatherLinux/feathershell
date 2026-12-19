@@ -30,9 +30,24 @@ RowLayout {
         }
     }
 
+    // The focused app's own menus (File, Edit, ...), on KWin. The loader keeps
+    // the shell working when the FeatherShell Qt plugin isn't installed.
+    Loader {
+        id: globalMenu
+        active: Windows.kwin && Windows.activeMenuService !== ""
+        source: "GlobalMenu.qml"
+        Layout.preferredHeight: 22
+        Layout.preferredWidth: item ? item.implicitWidth : 0
+        onLoaded: {
+            item.barWindow = root.barWindow;
+            item.screenName = root.screenName;
+        }
+    }
+    readonly property bool hasGlobalMenu: globalMenu.status === Loader.Ready && (globalMenu.item?.hasItems ?? false)
+
     HoverButton {
         id: windowBtn
-        visible: root.appId !== ""
+        visible: root.appId !== "" && !root.hasGlobalMenu
         Layout.preferredHeight: 22
         Layout.preferredWidth: windowLabel.implicitWidth + 20
         active: ShellState.menu === "window" && ShellState.menuScreen === root.screenName
@@ -45,7 +60,7 @@ RowLayout {
         anchorItem: appBtn
         barWindow: root.barWindow
         open: ShellState.menu === "app" && ShellState.menuScreen === root.screenName
-        onDismissed: if (ShellState.menu === "app") ShellState.menu = ""
+        onDismissed: ShellState.dismissMenu("app")
         items: [
             { text: "About " + root.appName, enabled: root.appId !== "",
               action: () => ShellState.run("notify-send -a FeatherShell '" + root.appName.replace(/'/g, "") + "' 'App ID: " + root.appId.replace(/'/g, "") + "'") },
@@ -60,16 +75,16 @@ RowLayout {
         anchorItem: windowBtn
         barWindow: root.barWindow
         open: ShellState.menu === "window" && ShellState.menuScreen === root.screenName
-        onDismissed: if (ShellState.menu === "window") ShellState.menu = ""
+        onDismissed: ShellState.dismissMenu("window")
         items: [
             { text: "Minimize", action: () => Windows.minimizeActive() },
             { text: "Zoom", action: () => Windows.zoomActive() },
             { text: "Enter Full Screen", action: () => Windows.fullscreenActive() },
             { separator: true },
-            { text: "Float / Tile", action: () => Windows.floatActive() },
-            { text: "Center", action: () => Windows.centerActive() },
-            { separator: true },
+            { text: "Float / Tile", action: () => Windows.floatActive(), available: Windows.canFloat },
+            { text: "Center", action: () => Windows.centerActive(), available: Windows.canCenter },
+            { separator: true, available: Windows.canFloat || Windows.canCenter },
             { text: "Close Window", shortcut: "⌘W", action: () => Windows.closeActive() }
-        ]
+        ].filter(i => i.available !== false)
     }
 }
