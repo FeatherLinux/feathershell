@@ -10,5 +10,6 @@ export PATH="$here/build/bin:$PATH"
 export QT_PLUGIN_PATH="$here/build/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 export QML_IMPORT_PATH="$here/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 export XDG_DATA_DIRS="$here/build/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export QML_IMPORT_PATH="$here/build/share/feathershell/qml:$QML_IMPORT_PATH"
 export QT_QPA_PLATFORMTHEME=feathershell XDG_CURRENT_DESKTOP=FeatherShell:KDE
 exec "$@"

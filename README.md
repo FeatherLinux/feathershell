@@ -11,9 +11,9 @@ in the top bar, and a dock sits at the bottom.
 | `shell/` | The shell: menu bar, dock, Control Center, launcher, notifications (QML, runs in Quickshell) | — |
 | `src/decoration/` | Window title bars with traffic lights (KWin decoration, C++) | `org.feathershell.decoration` |
 | `src/qml/` | Services for the shell and apps: settings, Wi-Fi, brightness, sound, global shortcuts, global menu | `import org.feathershell` |
-| `src/ui/` | FeatherUI, the shared QML controls the apps use | `import org.feathershell.ui` |
+| `src/ui/` | FeatherUI, the shared QML controls the apps use (plain QML) | `import org.feathershell.ui` |
 | `src/platformtheme/` | Qt platform theme: makes every Qt app follow FeatherShell's colors, fonts and dialogs | `QT_QPA_PLATFORMTHEME=feathershell` |
-| `src/common/` | The settings file and color palette, shared by all of the above | — |
+| `src/common/` | Settings (QSettings), color palette and data paths, shared by all of the above; Qt only | — |
 | `apps/settings/` | FeatherShell Settings | `org.feathershell.settings` |
 | `session/` | Login session: `startfeathershell`, `feathershell-session`, login screen entry | — |
 | `dev/` | Scripts to run a session in a window while developing | — |
@@ -29,8 +29,9 @@ cmake -B build
 cmake --build build
 ```
 
-The build tree can be used directly: everything lands in `build/bin`,
-`build/qml` and `build/plugins`.
+The build tree can be used directly. Everything lands in `build/bin`,
+`build/qml`, `build/plugins` and `build/share` (laid out like an install, with
+symlinks to the sources so QML edits show up without rebuilding).
 
 ## Try it without logging out
 
@@ -53,6 +54,21 @@ sudo cmake --install build
 
 This adds **FeatherShell** to the login screen's session list.
 
+### Where files go
+
+| What | Installed to | Why there |
+|---|---|---|
+| Window decoration | `<qt plugins>/org.kde.kdecoration3/` | KWin only looks there |
+| Platform theme | `<qt plugins>/platformthemes/` | Qt only looks there |
+| `org.feathershell` QML module (C++) | `<qt qml>/org/feathershell/` | QML modules with compiled code |
+| Plugins FeatherShell loads itself | `<qt plugins>/feathershell/` | reserved for future use |
+| Shell | `/usr/share/feathershell/shell` | data |
+| FeatherUI and other plain-QML modules | `/usr/share/feathershell/qml/org/feathershell/ui` | data; QML needs the folder path to match the import name |
+| KWin first-run settings | `/usr/share/feathershell/kwin` | data |
+
+Data is found through `XDG_DATA_DIRS` (`FeatherPaths` in `src/common`), so a
+build tree can stand in for an install.
+
 ## How a session runs
 
 1. `startfeathershell` sets the environment (`XDG_CURRENT_DESKTOP=FeatherShell:KDE`,
@@ -66,8 +82,11 @@ This adds **FeatherShell** to the login screen's session list.
 
 ## Settings
 
-Everything is stored in `~/.config/feathershellrc` and changed with the
-Settings app. Changes apply right away to the shell, the title bars, and Qt
+FeatherShell's own settings are stored with plain `QSettings` in
+`~/.config/feathershell/feathershell.conf` and changed with the Settings app.
+They don't depend on KDE or KWin, so they stay put if FeatherShell moves to
+its own compositor later. (Early builds used `~/.config/feathershellrc`, which
+gets moved over automatically.) Changes apply right away to the shell, the title bars, and Qt
 apps. KDE apps that were already open fully switch between light and dark the
 next time they start.
 

@@ -3,6 +3,7 @@ qt_add_executable(feathershell-settings main.cpp)
 qt_add_qml_module(feathershell-settings
     URI org.feathershell.settings
     VERSION 1.0
+    NO_IMPORT_SCAN   # Qt is shared; nothing to link statically
     QML_FILES
         Main.qml
         WifiPage.qml
@@ -16,7 +17,7 @@ qt_add_qml_module(feathershell-settings
         AboutPage.qml
     SOURCES systeminfo.h systeminfo.cpp
 )
-target_link_libraries(feathershell-settings PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick)
+target_link_libraries(feathershell-settings PRIVATE feathershellcommon Qt6::Gui Qt6::Qml Qt6::Quick)
 install(TARGETS feathershell-settings DESTINATION "${KDE_INSTALL_BINDIR}")
 
 # Desktop entry: installed, and copied into the build tree for dev sessions.

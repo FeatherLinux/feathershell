@@ -1,5 +1,6 @@
 # Initial KWin settings for FeatherShell sessions, copied to
-# ~/.config/feathershell/kwin/kwinrc on first login.
+# ~/.config/feathershell/kwin/kwinrc on first login (installed in
+# <datadir>/feathershell/kwin).
 [org.kde.kdecoration2]
 library=org.feathershell.decoration
 BorderSize=None

@@ -13,7 +13,7 @@ if [ "$1" = "--logout" ]; then
 fi
 
 [ -n "$FEATHERSHELL_CONFIG_HOME" ] && export XDG_CONFIG_HOME="$FEATHERSHELL_CONFIG_HOME"
-shell_dir="${FEATHERSHELL_SHELL_DIR:-@FEATHERSHELL_DATA_DIR@/shell}"
+shell_dir="${FEATHERSHELL_DATA_DIR:-@FEATHERSHELL_DATA_DIR@}/shell"
 
 mkdir -p "$runtime"
 echo $$ > "$runtime/$id.pid"

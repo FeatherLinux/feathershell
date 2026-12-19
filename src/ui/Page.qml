@@ -8,6 +8,10 @@ QQC.ScrollView {
     property string title
     default property alias content: column.data
 
+    // Sized by its container; a content-derived implicit width would loop
+    // through contentWidth: availableWidth.
+    implicitWidth: 0
+    implicitHeight: 0
     contentWidth: availableWidth
     clip: true
 

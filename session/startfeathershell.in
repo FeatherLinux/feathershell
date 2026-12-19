@@ -8,9 +8,11 @@ export XDG_SESSION_DESKTOP=FeatherShell
 export DESKTOP_SESSION=feathershell
 export QT_QPA_PLATFORMTHEME=feathershell
 
-config="${XDG_CONFIG_HOME:-$HOME/.config}"
 data="${FEATHERSHELL_DATA_DIR:-@FEATHERSHELL_DATA_DIR@}"
-export FEATHERSHELL_CONFIG="$config/feathershellrc"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+# FeatherShell's own QML modules (FeatherUI) are data, outside Qt's QML dir.
+export QML_IMPORT_PATH="$data/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+export FEATHERSHELL_CONFIG="$config/feathershell/feathershell.conf"
 export FEATHERSHELL_CONFIG_HOME="$config"
 
 # KWin always reads kwinrc from XDG_CONFIG_HOME. Give it its own folder so
@@ -19,7 +21,7 @@ export FEATHERSHELL_CONFIG_HOME="$config"
 kwin_config="$config/feathershell/kwin"
 mkdir -p "$kwin_config"
 for f in kwinrc kdeglobals; do
-    [ -e "$kwin_config/$f" ] || cp "$data/$f" "$kwin_config/$f"
+    [ -e "$kwin_config/$f" ] || cp "$data/kwin/$f" "$kwin_config/$f"
 done
 
 XDG_CONFIG_HOME="$kwin_config" exec kwin_wayland --xwayland --exit-with-session feathershell-session "$@"

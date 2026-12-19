@@ -3,15 +3,17 @@
 #include <QColor>
 #include <QObject>
 #include <QStringList>
-#include <KSharedConfig>
 
 class QFileSystemWatcher;
+class QSettings;
 class QTimer;
 
-// FeatherShell's settings, stored in ~/.config/feathershellrc (or the file in
-// $FEATHERSHELL_CONFIG). Every FeatherShell process (shell, apps, platform
-// theme, window decoration) reads it through this class; changes written by
-// one process reach the others through a file watcher.
+// FeatherShell's settings, stored with QSettings (INI) in
+// ~/.config/feathershell/feathershell.conf, or the file in $FEATHERSHELL_CONFIG.
+// Every FeatherShell process (shell, apps, platform theme, window decoration)
+// reads it through this class; changes written by one process reach the
+// others through a file watcher. Plain Qt on purpose: FeatherShell's own
+// settings don't depend on KDE or on the compositor.
 class FeatherConfig : public QObject
 {
     Q_OBJECT
@@ -50,12 +52,13 @@ Q_SIGNALS:
 
 private:
     explicit FeatherConfig(QObject *parent = nullptr);
-    template<typename T> T read(const char *group, const char *key, const T &def) const;
-    template<typename T> void write(const char *group, const char *key, const T &value);
+    QVariant read(const char *key, const QVariant &def) const;
+    void write(const char *key, const QVariant &value);
+    static void migrate(const QString &path);
     void watch();
     QByteArray stamp() const;
 
-    KSharedConfig::Ptr m_config;
+    QSettings *m_settings;
     QFileSystemWatcher *m_watcher;
     QTimer *m_reload;
     QByteArray m_stamp; // mtime + size of the file when last read

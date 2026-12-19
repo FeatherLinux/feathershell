@@ -2,6 +2,8 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 
+#include "featherpaths.h"
+
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
@@ -14,6 +16,8 @@ int main(int argc, char *argv[])
     // `feathershell-settings about` opens straight to that page.
     const QStringList args = app.arguments();
     QQmlApplicationEngine engine;
+    for (const QString &dir : FeatherPaths::qmlImportPaths()) // FeatherUI
+        engine.addImportPath(dir);
     engine.setInitialProperties({{QStringLiteral("page"), args.size() > 1 ? args.at(1) : QStringLiteral("wifi")}});
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("org.feathershell.settings", "Main");
