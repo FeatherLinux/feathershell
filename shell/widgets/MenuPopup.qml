@@ -18,8 +18,7 @@ PopupWindow {
     signal dismissed()
 
     color: "transparent"
-    // The compositor closes a grabbing popup on any outside click (works on
-    // both KWin and Hyprland).
+    // KWin closes a grabbing popup on any outside click.
     grabFocus: !ShellState.debugNoGrab
     onOpenChanged: visible = open
     onVisibleChanged: if (!visible && open) dismissed()

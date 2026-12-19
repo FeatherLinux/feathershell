@@ -1,10 +1,11 @@
+pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
 
-// KWin backend for Windows (see Windows.qml), built on KDE's task manager
+// Window management for the dock and menus, built on KDE's task manager
 // library (the same one Plasma's taskbar uses).
-Scope {
+Singleton {
     id: root
 
     property var toplevels: []
@@ -14,8 +15,6 @@ Scope {
     readonly property string activeTitle: active?.title ?? ""
     readonly property string activeMenuService: active?.menuService ?? ""
     readonly property string activeMenuPath: active?.menuPath ?? ""
-    readonly property bool canFloat: false
-    readonly property bool canCenter: false
 
     readonly property var workspaces: (desktops.desktopIds ?? []).map((id, i) => ({
         id: id, name: desktops.desktopNames[i] ?? "", monitor: "",
@@ -104,8 +103,6 @@ Scope {
     function minimizeActive() { if (active) minimize(active); }
     function zoomActive() { const i = _index(active); if (i) tasks.requestToggleMaximized(i); }
     function fullscreenActive() { const i = _index(active); if (i) tasks.requestToggleFullScreen(i); }
-    function floatActive() {}
-    function centerActive() {}
     function closeActive() { if (active) close(active); }
     function focusWorkspace(id) { desktops.requestActivate(id); }
 }

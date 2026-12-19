@@ -30,11 +30,11 @@ RowLayout {
         }
     }
 
-    // The focused app's own menus (File, Edit, ...), on KWin. The loader keeps
-    // the shell working when the FeatherShell Qt plugin isn't installed.
+    // The focused app's own menus (File, Edit, ...). The loader keeps the
+    // shell working when the org.feathershell module isn't installed.
     Loader {
         id: globalMenu
-        active: Windows.kwin && Windows.activeMenuService !== ""
+        active: Windows.activeMenuService !== ""
         source: "GlobalMenu.qml"
         Layout.preferredHeight: 22
         Layout.preferredWidth: item ? item.implicitWidth : 0
@@ -81,10 +81,7 @@ RowLayout {
             { text: "Zoom", action: () => Windows.zoomActive() },
             { text: "Enter Full Screen", action: () => Windows.fullscreenActive() },
             { separator: true },
-            { text: "Float / Tile", action: () => Windows.floatActive(), available: Windows.canFloat },
-            { text: "Center", action: () => Windows.centerActive(), available: Windows.canCenter },
-            { separator: true, available: Windows.canFloat || Windows.canCenter },
             { text: "Close Window", shortcut: "⌘W", action: () => Windows.closeActive() }
-        ].filter(i => i.available !== false)
+        ]
     }
 }

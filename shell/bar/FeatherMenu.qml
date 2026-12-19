@@ -11,7 +11,7 @@ MenuPopup {
         { text: "System Settings…", action: () => ShellState.run(cmd.settings) },
         { text: "Control Center", action: () => ShellState.toggleControlCenter() },
         { separator: true },
-        { text: "Force Quit Active App", action: () => ShellState.run("hyprctl kill") },
+        { text: "Force Quit Active App", action: () => ShellState.run("qdbus6 org.kde.KWin /KWin org.kde.KWin.killWindow") },
         { separator: true },
         { text: "Sleep", action: () => ShellState.run(cmd.sleep) },
         { text: "Restart…", action: () => ShellState.run(cmd.restart) },

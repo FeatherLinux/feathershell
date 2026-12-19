@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.20)
+project(feathershell VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+find_package(ECM 6.0 REQUIRED NO_MODULE)
+list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+include(KDEInstallDirs)
+include(KDECMakeSettings)
+include(FeatureSummary)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui DBus Qml Quick)
+qt_standard_project_setup(REQUIRES 6.8)
+# Every build output lands in the layout Qt expects, so a build tree can be
+# used in place (see bin/feathershell): build/qml, build/plugins, build/bin.
+set(FEATHERSHELL_QML_DIR "${PROJECT_BINARY_DIR}/qml")
+set(FEATHERSHELL_PLUGIN_DIR "${PROJECT_BINARY_DIR}/plugins")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
+
+add_subdirectory(src/decoration)    # org.feathershell.decoration (KWin window decoration)
+add_subdirectory(src/qml)           # org.feathershell QML module (shell services, global menu)
+
+# The Quickshell shell itself is plain QML.
+install(DIRECTORY shell/ DESTINATION "${KDE_INSTALL_DATADIR}/feathershell/shell")
+
+feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

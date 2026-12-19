@@ -34,7 +34,7 @@ Singleton {
     readonly property color accent: "#0a84ff"
     readonly property color textOnAccent: "#ffffff"
 
-    // Traffic lights (kept in sync with hypr/hyprbars.lua)
+    // Traffic lights (kept in sync with src/decoration)
     readonly property color close: "#ff5f57"
     readonly property color minimize: "#febc2e"
     readonly property color zoom: "#28c840"

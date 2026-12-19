@@ -4,7 +4,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs
 import qs.services
 import qs.bar
@@ -30,38 +29,8 @@ ShellRoot {
     NotificationCenter {}
     NotificationPopups {}
 
-    // KWin: provide the global-menu registrar from startup, so apps export
-    // their menus (needs the FeatherShell Qt plugin; see bin/feathershell).
-    LazyLoader {
-        active: Windows.kwin
-        source: Windows.kwin ? "services/KWinAppMenu.qml" : ""
-    }
-
-    // Hyprland binds: bind = SUPER, SPACE, global, feathershell:launcher
-    // (On KWin, bind keys to `qs -c feathershell ipc call launcher toggle`.)
-    LazyLoader {
-        active: Windows.hyprland
-        Scope {
-            GlobalShortcut {
-                appid: "feathershell"
-                name: "launcher"
-                description: "Toggle the app launcher"
-                onPressed: ShellState.toggleLauncher()
-            }
-            GlobalShortcut {
-                appid: "feathershell"
-                name: "controlcenter"
-                description: "Toggle Control Center"
-                onPressed: ShellState.toggleControlCenter()
-            }
-            GlobalShortcut {
-                appid: "feathershell"
-                name: "notifications"
-                description: "Toggle the notification center"
-                onPressed: ShellState.toggleNotificationCenter()
-            }
-        }
-    }
+    // Provide the global-menu registrar from startup, so apps export their menus.
+    AppMenuService {}
 
     // CLI: qs -c feathershell ipc call launcher toggle
     IpcHandler {

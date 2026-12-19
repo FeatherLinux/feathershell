@@ -1,6 +1,7 @@
 #!/bin/sh
-# Starts FeatherShell. On KWin it needs the FeatherShell Qt plugin (global
-# menu), built into kwin/plugin/build by ./kwin/build.sh.
+# Runs FeatherShell from this checkout, using the build tree in ./build
+# (cmake -B build && cmake --build build). Installed copies don't need this.
 here="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-export QML_IMPORT_PATH="$here/kwin/plugin/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
-exec qs -c feathershell "$@"
+export QML_IMPORT_PATH="$here/build/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+export QT_PLUGIN_PATH="$here/build/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+exec qs -p "$here/shell" "$@"

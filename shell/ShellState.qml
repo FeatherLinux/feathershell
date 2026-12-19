@@ -1,8 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
-import qs.services
 
 // Shared UI state: which popup or overlay is open, and on which screen.
 Singleton {
@@ -20,9 +18,7 @@ Singleton {
     property string overlayScreen: ""
 
     // KWin doesn't expose the focused output to clients; use the first screen.
-    readonly property string focusedScreen: Windows.hyprland
-        ? (Hyprland.focusedMonitor?.name ?? "")
-        : (Quickshell.screens[0]?.name ?? "")
+    readonly property string focusedScreen: Quickshell.screens[0]?.name ?? ""
 
     function screenByName(name) {
         return Quickshell.screens.find(s => s.name === name) ?? Quickshell.screens[0];

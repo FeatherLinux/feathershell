@@ -3,7 +3,7 @@ import QtQuick.Effects
 import qs
 
 // Translucent rounded panel with a hairline border and soft shadow.
-// Hyprland blurs what is behind it (see the layer rule in hypr/feathershell.lua).
+// Windows that contain one set BackgroundEffect.blurRegion so KWin blurs behind it.
 Item {
     id: root
 
