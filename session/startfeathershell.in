@@ -1,0 +1,25 @@
+#!/bin/sh
+# Login entry point for a FeatherShell session (see feathershell.desktop):
+# sets up the environment and starts KWin, which runs feathershell-session.
+# Extra arguments go to kwin_wayland (dev/nested.sh uses this).
+
+export XDG_CURRENT_DESKTOP=FeatherShell:KDE
+export XDG_SESSION_DESKTOP=FeatherShell
+export DESKTOP_SESSION=feathershell
+export QT_QPA_PLATFORMTHEME=feathershell
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+data="${FEATHERSHELL_DATA_DIR:-@FEATHERSHELL_DATA_DIR@}"
+export FEATHERSHELL_CONFIG="$config/feathershellrc"
+export FEATHERSHELL_CONFIG_HOME="$config"
+
+# KWin always reads kwinrc from XDG_CONFIG_HOME. Give it its own folder so
+# FeatherShell's window manager settings (decoration, shortcuts, ...) never
+# change a Plasma session's. feathershell-session puts the real one back.
+kwin_config="$config/feathershell/kwin"
+mkdir -p "$kwin_config"
+for f in kwinrc kdeglobals; do
+    [ -e "$kwin_config/$f" ] || cp "$data/$f" "$kwin_config/$f"
+done
+
+XDG_CONFIG_HOME="$kwin_config" exec kwin_wayland --xwayland --exit-with-session feathershell-session "$@"

@@ -2,6 +2,8 @@
 // Traffic-light buttons on the left, centered title, rounded outer corners and
 // a square edge where the title bar meets the window content.
 
+#include "featherconfig.h"
+#include "featherpalette.h"
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/Decoration>
 #include <KDecoration3/DecorationButton>
@@ -64,6 +66,8 @@ public:
         connect(w, &KDecoration3::DecoratedWindow::activeChanged, this, [this] { update(); });
         connect(w, &KDecoration3::DecoratedWindow::captionChanged, this, [this] { update(titleBar()); });
         connect(w, &KDecoration3::DecoratedWindow::paletteChanged, this, [this] { update(); });
+        // Light/dark follows FeatherShell's setting, not the app's palette.
+        connect(FeatherConfig::instance(), &FeatherConfig::changed, this, [this] { update(); });
 
         updateLayout();
         updateShadow();
@@ -80,15 +84,12 @@ public:
 
     bool dark() const
     {
-        return window()->palette().color(QPalette::Window).lightness() < 128;
+        return FeatherConfig::instance()->darkMode();
     }
 
     QColor barColor() const
     {
-        const bool active = window()->isActive();
-        if (dark())
-            return active ? QColor(0x3a, 0x3a, 0x3c) : QColor(0x2c, 0x2c, 0x2e);
-        return active ? QColor(0xec, 0xec, 0xec) : QColor(0xf6, 0xf6, 0xf6);
+        return FeatherPalette::titleBar(dark(), window()->isActive());
     }
 
     void paint(QPainter *p, const QRectF &repaintArea) override
@@ -112,7 +113,7 @@ public:
         p->fillPath(path, barColor());
 
         // Hairline separating bar and content
-        p->setPen(QPen(dark() ? QColor(0, 0, 0, 120) : QColor(0, 0, 0, 30), 1));
+        p->setPen(QPen(FeatherPalette::titleSeparator(dark()), 1));
         p->drawLine(QPointF(bar.left(), bar.bottom() - 0.5), QPointF(bar.right(), bar.bottom() - 0.5));
 
         // Title, centered on the whole bar like macOS
@@ -120,10 +121,7 @@ public:
         f.setWeight(QFont::DemiBold);
         f.setPointSizeF(f.pointSizeF() * 0.95);
         p->setFont(f);
-        QColor text = dark() ? QColor(0xe5, 0xe5, 0xe7) : QColor(0x4d, 0x4d, 0x4d);
-        if (!window()->isActive())
-            text.setAlphaF(0.5);
-        p->setPen(text);
+        p->setPen(FeatherPalette::titleText(dark(), window()->isActive()));
         const qreal buttonsRight = SidePadding + 3 * ButtonSize + 2 * ButtonSpacing + 12;
         const QRectF textRect(bar.left() + buttonsRight, bar.top(), bar.width() - 2 * buttonsRight, bar.height());
         const QString caption = p->fontMetrics().elidedText(window()->caption(), Qt::ElideRight, int(textRect.width()));

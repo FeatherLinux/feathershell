@@ -1,0 +1,52 @@
+#!/bin/sh
+# Runs inside KWin for the whole FeatherShell session: starts helpers and
+# the shell (restarting it if it crashes). The session, and KWin with it,
+# ends when this script exits:
+#   feathershell-session --logout
+
+runtime="${XDG_RUNTIME_DIR:-/tmp}/feathershell"
+id="session-${WAYLAND_DISPLAY:-wayland-0}"
+
+if [ "$1" = "--logout" ]; then
+    [ -f "$runtime/$id.pid" ] && kill "$(cat "$runtime/$id.pid")"
+    exit 0
+fi
+
+[ -n "$FEATHERSHELL_CONFIG_HOME" ] && export XDG_CONFIG_HOME="$FEATHERSHELL_CONFIG_HOME"
+shell_dir="${FEATHERSHELL_SHELL_DIR:-@FEATHERSHELL_DATA_DIR@/shell}"
+
+mkdir -p "$runtime"
+echo $$ > "$runtime/$id.pid"
+# For tools that need to reach this session (dev/in-nested.sh).
+printf 'export WAYLAND_DISPLAY=%s DBUS_SESSION_BUS_ADDRESS=%s\n' "$WAYLAND_DISPLAY" "$DBUS_SESSION_BUS_ADDRESS" > "$runtime/$id.env"
+trap 'rm -f "$runtime/$id.pid" "$runtime/$id.env"; kill 0' EXIT
+trap 'exit 0' TERM INT HUP
+
+vars="WAYLAND_DISPLAY DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION QT_QPA_PLATFORMTHEME FEATHERSHELL_CONFIG"
+if [ -n "$FEATHERSHELL_NESTED" ]; then
+    # A test session in a window has its own D-Bus but shares systemd, logind
+    # and polkit with the real desktop: leave those alone.
+    dbus-update-activation-environment $vars
+else
+    dbus-update-activation-environment --systemd $vars
+    # Password prompts for admin actions, and power management (lid, idle, keys).
+    for helper in polkit-kde-authentication-agent-1 org_kde_powerdevil; do
+        for dir in /usr/lib /usr/libexec /usr/lib/x86_64-linux-gnu/libexec /usr/lib64/libexec; do
+            if [ -x "$dir/$helper" ]; then "$dir/$helper" & break; fi
+        done
+    done
+fi
+
+# Restart the shell if it dies, backing off if it keeps crashing.
+(
+    delay=1
+    while :; do
+        started=$(date +%s)
+        qs -p "$shell_dir"
+        [ $(($(date +%s) - started)) -gt 60 ] && delay=1
+        sleep "$delay"
+        [ "$delay" -lt 30 ] && delay=$((delay * 2))
+    done
+) &
+
+wait

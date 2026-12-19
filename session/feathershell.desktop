@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=FeatherShell
+Comment=The FeatherLinux desktop
+Exec=startfeathershell
+TryExec=startfeathershell
+DesktopNames=FeatherShell;KDE

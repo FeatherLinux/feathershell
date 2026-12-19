@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import org.feathershell
 import qs
 import qs.services
 import qs.bar
@@ -32,6 +33,20 @@ ShellRoot {
     // Provide the global-menu registrar from startup, so apps export their menus.
     AppMenuService {}
 
+    // System-wide keys (KDE global shortcuts; rebind in Settings > Keyboard).
+    GlobalShortcut {
+        name: "launcher"; text: "Show Launcher"; defaultKey: "Meta+Space"
+        onActivated: ShellState.toggleLauncher()
+    }
+    GlobalShortcut {
+        name: "controlcenter"; text: "Show Control Center"; defaultKey: "Meta+A"
+        onActivated: ShellState.toggleControlCenter()
+    }
+    GlobalShortcut {
+        name: "notifications"; text: "Show Notification Center"; defaultKey: "Meta+N"
+        onActivated: ShellState.toggleNotificationCenter()
+    }
+
     // CLI: qs -c feathershell ipc call launcher toggle
     IpcHandler {
         target: "launcher"
@@ -44,7 +59,7 @@ ShellRoot {
     IpcHandler {
         target: "notifications"
         function toggle(): void { ShellState.toggleNotificationCenter(); }
-        function dnd(): void { Notifs.dnd = !Notifs.dnd; }
+        function dnd(): void { Notifs.setDnd(!Notifs.dnd); }
     }
 
     IpcHandler {

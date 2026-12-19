@@ -2,7 +2,7 @@ find_package(KF6CoreAddons REQUIRED)
 find_package(KDecoration3 REQUIRED)
 
 add_library(org.feathershell.decoration MODULE feather.cpp)
-target_link_libraries(org.feathershell.decoration PRIVATE Qt6::Gui KF6::CoreAddons KDecoration3::KDecoration)
+target_link_libraries(org.feathershell.decoration PRIVATE feathershellcommon Qt6::Gui KF6::CoreAddons KDecoration3::KDecoration)
 
 # KWin looks for decorations in <qt plugin path>/org.kde.kdecoration3
 set_target_properties(org.feathershell.decoration PROPERTIES

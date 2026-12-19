@@ -1,0 +1,15 @@
+#pragma once
+
+#include <QColor>
+#include <QPalette>
+
+// FeatherShell's colors, in one place for apps (platform theme), window
+// title bars (decoration) and the shell's QML Theme.
+namespace FeatherPalette
+{
+QPalette palette(bool dark, const QColor &accent);
+
+QColor titleBar(bool dark, bool active);
+QColor titleText(bool dark, bool active);
+QColor titleSeparator(bool dark);
+}

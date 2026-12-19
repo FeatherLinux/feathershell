@@ -1,0 +1,12 @@
+# Initial KWin settings for FeatherShell sessions, copied to
+# ~/.config/feathershell/kwin/kwinrc on first login.
+[org.kde.kdecoration2]
+library=org.feathershell.decoration
+BorderSize=None
+BorderSizeAuto=false
+
+[Windows]
+Placement=Centered
+
+[Wayland]
+InputMethod=

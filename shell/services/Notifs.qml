@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import org.feathershell
 import Quickshell
 import Quickshell.Services.Notifications
 
@@ -8,7 +9,9 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    property bool dnd: false
+    // Do Not Disturb lives in the shared settings file.
+    readonly property bool dnd: FeatherSettings.doNotDisturb
+    function setDnd(on) { FeatherSettings.doNotDisturb = on; }
     property var popups: []
 
     readonly property var history: server.trackedNotifications.values

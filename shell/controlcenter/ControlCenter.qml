@@ -86,7 +86,7 @@ LazyLoader {
                                 title: "Do Not Disturb"
                                 subtitle: Notifs.dnd ? "On" : "Off"
                                 on: Notifs.dnd
-                                onToggled: Notifs.dnd = !Notifs.dnd
+                                onToggled: Notifs.setDnd(!Notifs.dnd)
                             }
                         }
                     }

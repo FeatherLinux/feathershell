@@ -31,7 +31,7 @@ Singleton {
     readonly property color hoverSoft: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(0, 0, 0, 0.04)
     readonly property color separator: dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.1)
     readonly property color shadow: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.25)
-    readonly property color accent: "#0a84ff"
+    readonly property color accent: Config.accentColor
     readonly property color textOnAccent: "#ffffff"
 
     // Traffic lights (kept in sync with src/decoration)
