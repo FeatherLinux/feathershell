@@ -117,3 +117,9 @@ Change them in FeatherShell Settings → Keyboard.
   FeatherShell's title bar once **Title Bar** is ticked in Customize Toolbar.
 - Display arrangement and keyboard shortcut editing open KDE's own settings
   modules for now.
+
+## License
+
+FeatherShell is released under the [MIT License](LICENSE). That covers the
+code and the art made for it: the wallpapers the generator draws and the icons
+in `icons/` and `apps/settings/icons/`.

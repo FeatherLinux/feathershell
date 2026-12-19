@@ -337,6 +337,7 @@ static bool writePackage(const QString &out, const QString &name, const std::fun
     meta.write(QJsonDocument(QJsonObject{{QStringLiteral("KPlugin"),
                                           QJsonObject{{QStringLiteral("Id"), name},
                                                       {QStringLiteral("Name"), name},
+                                                      {QStringLiteral("License"), QStringLiteral("MIT")},
                                                       {QStringLiteral("Authors"), QJsonArray{QJsonObject{{QStringLiteral("Name"), QStringLiteral("FeatherShell")}}}}}}})
                    .toJson());
     return true;
