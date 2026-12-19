@@ -8,7 +8,7 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("feathershell-settings"));
-    app.setApplicationDisplayName(QStringLiteral("FeatherShell Settings"));
+    app.setApplicationDisplayName(QStringLiteral("Settings"));
     app.setOrganizationDomain(QStringLiteral("feathershell.org"));
     app.setDesktopFileName(QStringLiteral("org.feathershell.settings"));
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("org.feathershell.settings")));
