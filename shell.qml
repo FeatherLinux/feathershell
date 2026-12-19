@@ -34,7 +34,7 @@ ShellRoot {
     // their menus (needs the FeatherShell Qt plugin; see bin/feathershell).
     LazyLoader {
         active: Windows.kwin
-        source: "services/KWinAppMenu.qml"
+        source: Windows.kwin ? "services/KWinAppMenu.qml" : ""
     }
 
     // Hyprland binds: bind = SUPER, SPACE, global, feathershell:launcher
