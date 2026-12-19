@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import qs
 
-// The FeatherShell mark, in the spot of the Apple logo.
+// The FeatherShell mark, shown at the left end of the menu bar.
 Item {
     id: root
     property color color: Theme.text

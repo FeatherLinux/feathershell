@@ -11,7 +11,7 @@ Singleton {
     property bool controlCenterOpen: false
     property bool notificationCenterOpen: false
 
-    // Bar dropdown menus: "apple", "app", "window" or "".
+    // Bar dropdown menus: "feather", "app", "window" or "".
     property string menu: ""
     property string menuScreen: ""
 
