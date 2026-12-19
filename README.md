@@ -8,9 +8,9 @@ in the top bar, and a dock sits at the bottom.
 
 | Path | What | Name |
 |---|---|---|
-| `shell/` | The shell: menu bar, dock, Control Center, launcher, notifications (QML, runs in Quickshell) | — |
+| `shell/` | The shell: wallpaper, menu bar, dock, Control Center, launcher, notifications (QML, runs in Quickshell) | — |
 | `src/decoration/` | Window title bars with traffic lights (KWin decoration, C++) | `org.feathershell.decoration` |
-| `src/qml/` | Services for the shell and apps: settings, Wi-Fi, brightness, sound, global shortcuts, global menu | `import org.feathershell` |
+| `src/qml/` | Services for the shell and apps: settings, wallpaper, Wi-Fi, brightness, sound, global shortcuts, global menu | `import org.feathershell` |
 | `src/ui/` | FeatherUI, the shared QML controls the apps use (plain QML) | `import org.feathershell.ui` |
 | `src/platformtheme/` | Qt platform theme: makes every Qt app follow FeatherShell's colors, fonts and dialogs | `QT_QPA_PLATFORMTHEME=feathershell` |
 | `src/common/` | Settings (QSettings), color palette and data paths, shared by all of the above; Qt only | — |
