@@ -1,102 +1,91 @@
 # FeatherShell
 
-A macOS-style desktop shell for **Hyprland**, built with [Quickshell](https://quickshell.org).
+The desktop environment of FeatherLinux: a macOS-like desktop built on
+**KWin** and **Qt 6**. Window buttons sit on the left, apps show their menus
+in the top bar, and a dock sits at the bottom.
 
-- **Menu bar**: feather menu (About, Settings, Sleep, Restart, Shut Down, Lock, Log Out), the focused app's name in bold with its app and Window menus, workspace dots, system tray, battery, Wi-Fi, volume, Control Center and clock
-- **Dock**: pinned and running apps, cursor magnification, running dots, launch bounce, right-click menus listing each app's windows, and Trash
-- **Control Center**: Wi-Fi, Bluetooth, Do Not Disturb, Dark Mode, display and sound sliders, now playing
-- **Spotlight-style launcher**: fuzzy app search, opened with `Super+Space`
-- **Notifications**: banners at the top right and a notification center (click the clock or press `Super+N`)
-- **Traffic-light window buttons on the left** from the [hyprbars](https://github.com/hyprwm/hyprland-plugins) plugin. Yellow minimizes the window to the dock, green zooms it.
+## What's in the repo
+
+| Path | What | Name |
+|---|---|---|
+| `shell/` | The shell: menu bar, dock, Control Center, launcher, notifications (QML, runs in Quickshell) | — |
+| `src/decoration/` | Window title bars with traffic lights (KWin decoration, C++) | `org.feathershell.decoration` |
+| `src/qml/` | Services for the shell and apps: settings, Wi-Fi, brightness, sound, global shortcuts, global menu | `import org.feathershell` |
+| `src/ui/` | FeatherUI, the shared QML controls the apps use | `import org.feathershell.ui` |
+| `src/platformtheme/` | Qt platform theme: makes every Qt app follow FeatherShell's colors, fonts and dialogs | `QT_QPA_PLATFORMTHEME=feathershell` |
+| `src/common/` | The settings file and color palette, shared by all of the above | — |
+| `apps/settings/` | FeatherShell Settings | `org.feathershell.settings` |
+| `session/` | Login session: `startfeathershell`, `feathershell-session`, login screen entry | — |
+| `dev/` | Scripts to run a session in a window while developing | — |
+
+## Build
+
+Needs Qt 6.8+, KDE Frameworks 6 (Config, CoreAddons, GlobalAccel,
+NetworkManagerQt, Kirigami, BluezQt), PulseAudioQt, KDecoration3, KWin,
+`org.kde.taskmanager` (plasma-workspace), Quickshell, and the Inter font.
+
+```sh
+cmake -B build
+cmake --build build
+```
+
+The build tree can be used directly: everything lands in `build/bin`,
+`build/qml` and `build/plugins`.
+
+## Try it without logging out
+
+```sh
+dev/nested.sh                       # a whole FeatherShell session in a window
+dev/in-nested.sh dolphin            # start an app inside it
+dev/in-nested.sh feathershell-settings
+dev/in-nested.sh feathershell-session --logout
+```
+
+The nested session has its own D-Bus and leaves your current desktop alone.
 
 ## Install
 
 ```sh
-./install.sh --deps            # pacman: quickshell, Inter, Material Symbols, brightnessctl, ...
-./scripts/build-hyprbars.sh    # builds the traffic-light plugin against your Hyprland
-./install.sh --hypr            # links the shell and loads hypr/feathershell.lua from hyprland.lua
+cmake -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build
 ```
 
-Hyprland 0.57+ only reads `~/.config/hypr/hyprland.lua`; the old `hyprland.conf` format is gone. Restart Hyprland after installing.
-To run it by hand: `qs -c feathershell`.
+This adds **FeatherShell** to the login screen's session list.
 
-## Configure
+## How a session runs
 
-Edit `config.json`. Changes apply live.
+1. `startfeathershell` sets the environment (`XDG_CURRENT_DESKTOP=FeatherShell:KDE`,
+   `QT_QPA_PLATFORMTHEME=feathershell`) and starts KWin.
+2. KWin gets its own config folder, `~/.config/feathershell/kwin/`. KWin always
+   reads `kwinrc` from its config folder, so this keeps FeatherShell's window
+   settings out of a Plasma session on the same account.
+3. KWin runs `feathershell-session`. It starts the shell (and restarts it if it
+   crashes), the polkit agent and power management.
+   `feathershell-session --logout` ends the session.
 
-| key | meaning |
-| --- | --- |
-| `darkMode` | dark appearance (the Control Center toggle also writes this) |
-| `pinnedApps` | desktop-entry ids for the dock, e.g. `org.kde.dolphin` |
-| `dockIconSize` / `dockMagnifiedSize` | dock icon size and size when magnified |
-| `dockAutoHide` | hide the dock until the cursor touches the bottom edge |
-| `clockFormat` | Qt date format for the menu bar clock |
-| `commands.*` | commands for the feather menu items |
+## Settings
 
-## Keys and IPC
+Everything is stored in `~/.config/feathershellrc` and changed with the
+Settings app. Changes apply right away to the shell, the title bars, and Qt
+apps. KDE apps that were already open fully switch between light and dark the
+next time they start.
 
-| bind | action |
-| --- | --- |
-| `Super+Space` | launcher |
-| `Super+A` | Control Center |
-| `Super+N` | notification center |
-| `Super+Shift+M` | show minimized windows |
+Shortcuts are registered with KDE's global shortcuts service:
 
-`qs -c feathershell ipc call launcher toggle` (also `controlcenter toggle`, `notifications toggle`, `notifications dnd`).
+| Key | Opens |
+|---|---|
+| Super+Space | Launcher |
+| Super+A | Control Center |
+| Super+N | Notification Center |
 
-## Layout
+Change them in Settings → Keyboard.
 
-```
-shell.qml          entry: bars and docks per screen, overlays, shortcuts, IPC
-Config/Theme/ShellState singletons: config.json, design tokens, which popup is open
-services/          Audio, Brightness, Network, Bluetooth, Media, Notifs, Apps, Windows
-bar/ dock/ controlcenter/ launcher/ notifications/ widgets/
-hypr/feathershell.lua    blur layer rule, Mac-like windows, binds, autostart
-hypr/hyprbars.lua        traffic-light buttons (loaded when hyprbars.so is built)
-```
+## Known limits
 
-How minimize works: there is no real minimize in Hyprland, so the yellow button moves the window to
-`special:minimized`. The dock dims apps whose windows are all there, and clicking the icon brings them back.
-
-Window actions use Hyprland 0.57's Lua dispatchers, e.g. `hyprctl dispatch "hl.dsp.window.close()"`.
-
-## KWin + Qt6 (FeatherLinux)
-
-FeatherShell's main target is KWin. The Hyprland setup still works (branch
-`master`, and this branch detects Hyprland at runtime), but new work goes here.
-
-Custom components use the `org.feathershell` namespace:
-
-| Part | Path | Name |
-|---|---|---|
-| Window decoration (KDecoration3, C++) | `kwin/decoration` | `org.feathershell.decoration` |
-| QML module: global menu (Qt6, C++) | `kwin/plugin` | `import org.feathershell` |
-
-```sh
-./kwin/build.sh          # builds both (needs cmake, extra-cmake-modules, kdecoration, qt6-base)
-./bin/feathershell       # runs the shell with the QML module on the import path
-```
-
-To use the decoration, point KWin at it in `kwinrc`:
-
-```ini
-[org.kde.kdecoration2]
-library=org.feathershell.decoration
-```
-
-(KWin finds it through `QT_PLUGIN_PATH`, e.g. `kwin/decoration/build/plugins`, until it is installed system-wide.)
-
-On KWin the bar shows the focused Qt/KDE app's own menus. Keyboard shortcuts
-aren't registered by the shell there yet; bind keys in System Settings to
-`qs -c feathershell ipc call launcher toggle` (or `controlcenter`, `notifications`).
-
-## Test without leaving your desktop
-
-Hyprland can run nested in a window inside another Wayland session. Save this as `/tmp/fs-test.lua`
-(adjust the path) and run `Hyprland -c /tmp/fs-test.lua`:
-
-```lua
-hl.monitor({ output = "", mode = "1600x1000", position = "auto", scale = 1 })
-hl.on("hyprland.start", function() hl.exec_cmd("kitty") end)
-dofile(os.getenv("HOME") .. "/projects/feathershell/hypr/feathershell.lua")
-```
+- The global menu works for Qt and KDE apps. Firefox, Chrome, Electron and
+  most GTK apps don't publish their menus on Wayland.
+- GTK4 and libadwaita apps always draw their own title bars. Firefox uses
+  FeatherShell's title bar once **Title Bar** is ticked in Customize Toolbar.
+- Display arrangement and keyboard shortcut editing open KDE's own settings
+  modules for now.
