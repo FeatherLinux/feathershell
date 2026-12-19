@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=System Settings
+Comment=Wi-Fi, Bluetooth, sound, appearance and more
+Exec=feathershell-settings %u
+Icon=preferences-system
+Categories=Qt;Settings;System;
+Keywords=wifi;bluetooth;sound;display;appearance;dark;dock;keyboard;about;
+StartupWMClass=org.feathershell.settings

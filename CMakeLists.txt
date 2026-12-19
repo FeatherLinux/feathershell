@@ -23,6 +23,8 @@ add_subdirectory(src/common)        # settings file + palette, shared by everyth
 add_subdirectory(src/decoration)    # org.feathershell.decoration (KWin window decoration)
 add_subdirectory(src/qml)           # org.feathershell QML module (shell services, global menu)
 add_subdirectory(src/platformtheme) # Qt platform theme: makes Qt apps follow FeatherShell settings
+add_subdirectory(src/ui)            # FeatherUI: QML controls for the apps (org.feathershell.ui)
+add_subdirectory(apps/settings)     # FeatherShell Settings
 add_subdirectory(session)           # login session scripts
 
 # The Quickshell shell itself is plain QML.

@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs
 import qs.services
 import qs.widgets
+import org.feathershell
 
 Item {
     id: root
@@ -117,6 +118,11 @@ Item {
         }));
         if (items.length) items.push({ separator: true });
         if (app.entry) items.push({ text: running ? "New Window" : "Open", action: () => launch() });
+        // Pinned entries are keyed by desktop-file id (the dock's app.key).
+        const pinId = app.entry?.id ?? app.key;
+        items.push(app.pinned
+            ? { text: "Remove from Dock", action: () => FeatherSettings.unpin(app.key) }
+            : { text: "Keep in Dock", action: () => FeatherSettings.pin(pinId) });
         if (running) {
             items.push({ text: "Hide", action: () => { for (const w of visibleWindows) Windows.minimize(w); } });
             items.push({ separator: true });
