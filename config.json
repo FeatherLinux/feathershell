@@ -1,0 +1,26 @@
+{
+  "darkMode": false,
+  "pinnedApps": [
+    "org.kde.dolphin",
+    "kitty",
+    "brave-browser",
+    "firefox",
+    "code-oss",
+    "spotify-launcher",
+    "systemsettings"
+  ],
+  "dockIconSize": 52,
+  "dockMagnifiedSize": 80,
+  "dockAutoHide": false,
+  "clockFormat": "ddd MMM d   h:mm AP",
+  "showWorkspaces": true,
+  "commands": {
+    "settings": "systemsettings",
+    "lock": "loginctl lock-session",
+    "logout": "hyprctl dispatch exit",
+    "sleep": "systemctl suspend",
+    "restart": "systemctl reboot",
+    "shutdown": "systemctl poweroff",
+    "about": "kinfocenter"
+  }
+}

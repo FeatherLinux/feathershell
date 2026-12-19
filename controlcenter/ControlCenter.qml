@@ -1,0 +1,194 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import qs
+import qs.services
+import qs.widgets
+
+// Control Center panel, top right under the bar.
+LazyLoader {
+    active: State.controlCenterOpen
+
+    PanelWindow {
+        id: win
+
+        screen: State.screenByName(State.overlayScreen)
+        anchors { top: true; right: true }
+        margins { top: 4; right: 4 }
+        exclusionMode: ExclusionMode.Normal
+        implicitWidth: 340 + 24
+        implicitHeight: layout.implicitHeight + 24 + 24
+        color: "transparent"
+
+        WlrLayershell.namespace: "feathershell-controlcenter"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+
+        HyprlandFocusGrab {
+            active: true
+            windows: [win]
+            onCleared: State.dismiss("controlcenter")
+        }
+
+        GlassRect {
+            anchors.fill: parent
+            anchors.margins: 12
+            radius: Theme.radiusLarge
+            focus: true
+            Keys.onEscapePressed: State.controlCenterOpen = false
+
+            ColumnLayout {
+                id: layout
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 10
+
+                // Connectivity + quick toggles
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+
+                    Tile {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.preferredHeight: 150
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 12
+                            spacing: 6
+
+                            ToggleRow {
+                                Layout.fillWidth: true
+                                icon: Network.wiredConnected && !Network.wifiConnected ? "lan" : "wifi"
+                                title: Network.wiredConnected && !Network.wifiConnected ? "Ethernet" : "Wi-Fi"
+                                subtitle: Network.label
+                                on: Network.wifiEnabled || Network.wiredConnected
+                                onToggled: Network.setWifi(!Network.wifiEnabled)
+                            }
+                            ToggleRow {
+                                Layout.fillWidth: true
+                                icon: "bluetooth"
+                                title: "Bluetooth"
+                                subtitle: Bluetooth.label
+                                on: Bluetooth.enabled
+                                onToggled: Bluetooth.toggle()
+                            }
+                            ToggleRow {
+                                Layout.fillWidth: true
+                                icon: "notifications_paused"
+                                title: "Do Not Disturb"
+                                subtitle: Notifs.dnd ? "On" : "Off"
+                                on: Notifs.dnd
+                                onToggled: Notifs.dnd = !Notifs.dnd
+                            }
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        spacing: 10
+
+                        Tile {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 70
+                            ToggleRow {
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                compact: true
+                                icon: "dark_mode"
+                                title: "Dark Mode"
+                                on: Theme.dark
+                                onToggled: Config.setDarkMode(!Theme.dark)
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+
+                            Tile {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 70
+                                ToggleRow {
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+                                    compact: true
+                                    icon: "search"
+                                    title: "Search"
+                                    onToggled: State.toggleLauncher(State.overlayScreen)
+                                }
+                            }
+                            Tile {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 70
+                                ToggleRow {
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+                                    compact: true
+                                    icon: "lock"
+                                    title: "Lock"
+                                    onToggled: { State.closeAll(); State.run(Config.commands.lock); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Display
+                Tile {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 66
+                    visible: Brightness.available
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 6
+                        Label { text: "Display"; font.weight: Font.DemiBold; font.pixelSize: 12 }
+                        Slider {
+                            Layout.fillWidth: true
+                            icon: "light_mode"
+                            value: Brightness.value
+                            onMoved: v => Brightness.set(v)
+                        }
+                    }
+                }
+
+                // Sound
+                Tile {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 66
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 6
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Label { text: "Sound"; font.weight: Font.DemiBold; font.pixelSize: 12; Layout.fillWidth: true }
+                            Label {
+                                text: Audio.muted ? "Muted" : Math.round(Audio.volume * 100) + "%"
+                                color: Theme.textDim
+                                font.pixelSize: 11
+                            }
+                        }
+                        Slider {
+                            Layout.fillWidth: true
+                            icon: Audio.icon
+                            value: Audio.muted ? 0 : Audio.volume
+                            onMoved: v => Audio.setVolume(v)
+                        }
+                    }
+                }
+
+                MediaTile {
+                    Layout.fillWidth: true
+                }
+            }
+        }
+    }
+}

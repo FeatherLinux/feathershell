@@ -1,0 +1,78 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import qs
+import qs.widgets
+
+// macOS-style menu bar: feather menu, bold app name, Window menu on the left;
+// workspaces, tray, status icons, Control Center and clock on the right.
+PanelWindow {
+    id: bar
+
+    required property var modelData
+    screen: modelData
+    readonly property string screenName: modelData.name
+
+    anchors { top: true; left: true; right: true }
+    implicitHeight: Theme.barHeight
+    exclusiveZone: Theme.barHeight
+    color: "transparent"
+
+    WlrLayershell.namespace: "feathershell-bar"
+    WlrLayershell.layer: WlrLayer.Top
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.barBg
+        Behavior on color { ColorAnimation { duration: Theme.anim } }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Theme.separator
+        }
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
+        spacing: 2
+
+        // Feather (Apple) menu
+        HoverButton {
+            id: logoBtn
+            Layout.preferredWidth: 34
+            Layout.preferredHeight: 22
+            active: State.menu === "apple" && State.menuScreen === bar.screenName
+            onClicked: State.toggleMenu("apple", bar.screenName)
+            FeatherLogo { anchors.centerIn: parent; width: 15; height: 15 }
+        }
+
+        ActiveApp {
+            barWindow: bar
+            screenName: bar.screenName
+        }
+
+        Item { Layout.fillWidth: true }
+
+        Workspaces {
+            visible: Config.showWorkspaces
+            screenName: bar.screenName
+        }
+
+        StatusArea {
+            barWindow: bar
+            screenName: bar.screenName
+        }
+    }
+
+    AppleMenu {
+        anchorItem: logoBtn
+        barWindow: bar
+        open: State.menu === "apple" && State.menuScreen === bar.screenName
+        onDismissed: if (State.menu === "apple") State.menu = ""
+    }
+}

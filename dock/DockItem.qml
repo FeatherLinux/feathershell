@@ -1,0 +1,133 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Widgets
+import qs
+import qs.services
+import qs.widgets
+
+Item {
+    id: root
+
+    property var app
+    property real size: 52
+    property var dockWindow
+    property bool menuOpen: false
+
+    readonly property bool trash: app?.trash === true
+    readonly property var windows: app?.windows ?? []
+    readonly property bool running: windows.length > 0
+    readonly property var visibleWindows: windows.filter(w => !Windows.isMinimized(w))
+    readonly property bool allMinimized: running && visibleWindows.length === 0
+    readonly property string name: trash ? "Trash" : (app?.entry?.name ?? Apps.nameFor(app?.appId))
+
+    implicitWidth: size
+    implicitHeight: size
+    Behavior on size { NumberAnimation { duration: 60 } }
+
+    IconImage {
+        id: icon
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        implicitSize: root.size
+        asynchronous: true
+        source: root.trash ? Quickshell.iconPath("user-trash-full", "user-trash")
+            : root.app.entry ? Quickshell.iconPath(root.app.entry.icon, "application-x-executable")
+            : Apps.iconFor(root.app.appId)
+        opacity: root.allMinimized ? 0.55 : 1
+        transform: Translate { id: bounce; y: 0 }
+    }
+
+    // Launch bounce
+    SequentialAnimation {
+        id: bounceAnim
+        loops: 2
+        NumberAnimation { target: bounce; property: "y"; to: -root.size * 0.35; duration: 260; easing.type: Easing.OutQuad }
+        NumberAnimation { target: bounce; property: "y"; to: 0; duration: 260; easing.type: Easing.InQuad }
+    }
+
+    // Running indicator
+    Rectangle {
+        visible: root.running
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.bottom
+        anchors.topMargin: 1
+        width: 4
+        height: 4
+        radius: 2
+        color: Theme.text
+        opacity: 0.75
+    }
+
+    // Name tooltip
+    GlassRect {
+        visible: mouse.containsMouse && !root.menuOpen
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.top
+        anchors.bottomMargin: 10
+        width: tip.implicitWidth + 20
+        height: 24
+        radius: 7
+        shadow: false
+        Label { id: tip; anchors.centerIn: parent; text: root.name; font.pixelSize: 12 }
+    }
+
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onClicked: m => {
+            if (m.button === Qt.RightButton) root.menuOpen = !root.menuOpen;
+            else if (m.button === Qt.MiddleButton) root.launch();
+            else root.activate();
+        }
+    }
+
+    function launch() {
+        if (trash) { State.run("xdg-open trash:/"); return; }
+        if (app.entry) {
+            app.entry.execute();
+            if (!running) bounceAnim.restart();
+        }
+    }
+
+    function activate() {
+        if (trash || !running) { launch(); return; }
+        if (allMinimized) {
+            for (const w of windows) Windows.restore(w);
+            return;
+        }
+        // Already focused: cycle through this app's windows.
+        const activeIdx = visibleWindows.findIndex(w => w === Hyprland.activeToplevel);
+        const next = activeIdx >= 0 ? visibleWindows[(activeIdx + 1) % visibleWindows.length] : visibleWindows[0];
+        Windows.focus(next);
+    }
+
+    readonly property var menuItems: {
+        if (trash) return [{ text: "Open", action: () => launch() },
+                           { text: "Empty Trash", action: () => State.run("gio trash --empty") }];
+        const items = windows.map(w => ({
+            text: (Windows.isMinimized(w) ? "◇ " : "") + (w.title || name),
+            action: () => Windows.focus(w)
+        }));
+        if (items.length) items.push({ separator: true });
+        if (app.entry) items.push({ text: running ? "New Window" : "Open", action: () => launch() });
+        if (running) {
+            items.push({ text: "Hide", action: () => { for (const w of visibleWindows) Windows.minimize(w); } });
+            items.push({ separator: true });
+            items.push({ text: "Quit", action: () => { for (const w of windows) Windows.close(w); } });
+        }
+        return items;
+    }
+
+    MenuPopup {
+        anchorItem: root
+        barWindow: root.dockWindow
+        above: true
+        menuWidth: 220
+        open: root.menuOpen
+        items: root.menuItems
+        onDismissed: root.menuOpen = false
+    }
+}
