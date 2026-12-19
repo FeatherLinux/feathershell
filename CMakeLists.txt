@@ -49,4 +49,11 @@ add_subdirectory(session)           # login session scripts
 feathershell_link_data("${PROJECT_SOURCE_DIR}/shell" shell)
 install(DIRECTORY shell/ DESTINATION "${FEATHERSHELL_INSTALL_DATA_DIR}/shell")
 
+# Icons for parts of the shell (e.g. Launchpad), in the hicolor theme.
+file(GLOB feathershell_icons "${PROJECT_SOURCE_DIR}/icons/*.svg")
+foreach(icon IN LISTS feathershell_icons)
+    configure_file("${icon}" "${PROJECT_BINARY_DIR}/share/icons/hicolor/scalable/apps/" COPYONLY)
+endforeach()
+install(FILES ${feathershell_icons} DESTINATION "${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps")
+
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

@@ -12,6 +12,7 @@ import qs.bar
 import qs.dock
 import qs.controlcenter
 import qs.launcher
+import qs.launchpad
 import qs.notifications
 
 ShellRoot {
@@ -33,6 +34,7 @@ ShellRoot {
 
     ControlCenter {}
     Launcher {}
+    Launchpad {}
     NotificationCenter {}
     NotificationPopups {}
 
@@ -43,6 +45,10 @@ ShellRoot {
     GlobalShortcut {
         name: "launcher"; text: "Show Launcher"; defaultKey: "Meta+Space"
         onActivated: ShellState.toggleLauncher()
+    }
+    GlobalShortcut {
+        name: "launchpad"; text: "Show Launchpad"; defaultKey: "Meta+Shift+Space"
+        onActivated: ShellState.toggleLaunchpad()
     }
     GlobalShortcut {
         name: "controlcenter"; text: "Show Control Center"; defaultKey: "Meta+A"
@@ -57,6 +63,10 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { ShellState.toggleLauncher(); }
+    }
+    IpcHandler {
+        target: "launchpad"
+        function toggle(): void { ShellState.toggleLaunchpad(); }
     }
     IpcHandler {
         target: "controlcenter"
@@ -74,7 +84,8 @@ ShellRoot {
             return JSON.stringify({ menu: ShellState.menu, menuScreen: ShellState.menuScreen,
                 focused: ShellState.focusedScreen, screens: Quickshell.screens.map(s => s.name),
                 activeApp: Windows.activeAppId, menuService: Windows.activeMenuService,
-                dark: FeatherSettings.darkMode, themeDark: Theme.dark });
+                dark: FeatherSettings.darkMode, themeDark: Theme.dark,
+                launchpad: ShellState.launchpadOpen, launchpadDragging: ShellState.launchpadDragging });
         }
         // e.g. `debug openMenu global-0` opens the focused app's first menu
         function openMenu(name: string): void { ShellState.debugNoGrab = name !== ""; ShellState.toggleMenu(name, ShellState.focusedScreen); }

@@ -8,13 +8,14 @@ in the top bar, and a dock sits at the bottom.
 
 | Path | What | Name |
 |---|---|---|
-| `shell/` | The shell: wallpaper, menu bar, dock, Control Center, launcher, notifications (QML, runs in Quickshell) | — |
+| `shell/` | The shell: wallpaper, menu bar, dock, Launchpad, Control Center, launcher, notifications (QML, runs in Quickshell) | — |
 | `src/decoration/` | Window title bars with traffic lights (KWin decoration, C++) | `org.feathershell.decoration` |
 | `src/qml/` | Services for the shell and apps: settings, wallpaper, Wi-Fi, brightness, sound, global shortcuts, global menu | `import org.feathershell` |
 | `src/ui/` | FeatherUI, the shared QML controls the apps use (plain QML) | `import org.feathershell.ui` |
 | `src/platformtheme/` | Qt platform theme: makes every Qt app follow FeatherShell's colors, fonts and dialogs | `QT_QPA_PLATFORMTHEME=feathershell` |
 | `src/common/` | Settings (QSettings), color palette and data paths, shared by all of the above; Qt only | — |
 | `apps/settings/` | FeatherShell Settings | `org.feathershell.settings` |
+| `icons/` | Icons for parts of the shell (Launchpad) | — |
 | `wallpapers/` | FeatherShell's wallpapers (Feather, Drift, Dunes), drawn by a generator at build time | — |
 | `session/` | Login session: `startfeathershell`, `feathershell-session`, login screen entry | — |
 | `dev/` | Scripts to run a session in a window while developing | — |
@@ -93,11 +94,16 @@ gets moved over automatically.) Changes apply right away to the shell, the title
 apps. KDE apps that were already open fully switch between light and dark the
 next time they start.
 
+The dock works like the macOS one: drag icons along it to reorder them, drag
+one up out of the dock to remove it, and drag apps in from the Launchpad (or
+`.desktop` files from a file manager) to keep them there.
+
 Shortcuts are registered with KDE's global shortcuts service:
 
 | Key | Opens |
 |---|---|
-| Super+Space | Launcher |
+| Super+Space | Launcher (search) |
+| Super+Shift+Space | Launchpad (all apps) |
 | Super+A | Control Center |
 | Super+N | Notification Center |
 

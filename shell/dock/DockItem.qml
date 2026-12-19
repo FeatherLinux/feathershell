@@ -15,12 +15,20 @@ Item {
     property bool menuOpen: false
     property real menuDismissedAt: 0
 
+    // Dragging: the dock tracks the pointer (window coordinates).
+    property bool draggable: false
+    signal dragStarted()
+    signal dragMoved(point p)
+    signal dragEnded()
+    signal dragCanceled()
+
     readonly property bool trash: app?.trash === true
+    readonly property bool launchpad: app?.launchpad === true
     readonly property var windows: app?.windows ?? []
     readonly property bool running: windows.length > 0
     readonly property var visibleWindows: windows.filter(w => !Windows.isMinimized(w))
     readonly property bool allMinimized: running && visibleWindows.length === 0
-    readonly property string name: trash ? "Trash" : (app?.entry?.name ?? Apps.nameFor(app?.appId))
+    readonly property string name: trash ? "Trash" : launchpad ? "Launchpad" : (app?.entry?.name ?? Apps.nameFor(app?.appId))
 
     implicitWidth: size
     implicitHeight: size
@@ -33,6 +41,7 @@ Item {
         implicitSize: root.size
         asynchronous: true
         source: root.trash ? Quickshell.iconPath("user-trash-full", "user-trash")
+            : root.launchpad ? Quickshell.iconPath("org.feathershell.launchpad", "view-app-grid")
             : root.app.entry ? Quickshell.iconPath(root.app.entry.icon, "application-x-executable")
             : Apps.iconFor(root.app.appId)
         opacity: root.allMinimized ? 0.55 : 1
@@ -62,7 +71,7 @@ Item {
 
     // Name tooltip
     GlassRect {
-        visible: mouse.containsMouse && !root.menuOpen
+        visible: mouse.containsMouse && !root.menuOpen && !mouse.dragged
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.top
         anchors.bottomMargin: 10
@@ -78,7 +87,25 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        // Keep the pointer while dragging, even outside the dock.
+        preventStealing: true
+
+        property point pressPos
+        property bool dragged: false
+        onPressed: m => { pressPos = Qt.point(m.x, m.y); dragged = false; }
+        onPositionChanged: m => {
+            if (!root.draggable || !(pressedButtons & Qt.LeftButton)) return;
+            if (!dragged && Math.hypot(m.x - pressPos.x, m.y - pressPos.y) > 8) {
+                dragged = true;
+                root.dragStarted();
+            }
+            if (dragged) root.dragMoved(mapToItem(null, m.x, m.y));
+        }
+        onReleased: if (dragged) root.dragEnded()
+        onCanceled: if (dragged) { dragged = false; root.dragCanceled(); }
+        Component.onDestruction: if (dragged) root.dragCanceled()
         onClicked: m => {
+            if (dragged) { dragged = false; return; } // that was a drag
             if (m.button === Qt.RightButton) {
                 // the right-click that dismissed the menu shouldn't reopen it
                 if (!root.menuOpen && Date.now() - root.menuDismissedAt < 300) return;
@@ -91,6 +118,7 @@ Item {
 
     function launch() {
         if (trash) { ShellState.run("xdg-open trash:/"); return; }
+        if (launchpad) { ShellState.toggleLaunchpad(root.dockWindow.screen.name); return; }
         if (app.entry) {
             app.entry.execute();
             if (!running) bounceAnim.restart();
@@ -110,6 +138,7 @@ Item {
     }
 
     readonly property var menuItems: {
+        if (launchpad) return [{ text: "Open Launchpad", action: () => launch() }];
         if (trash) return [{ text: "Open", action: () => launch() },
                            { text: "Empty Trash", action: () => ShellState.run("gio trash --empty") }];
         const items = windows.map(w => ({

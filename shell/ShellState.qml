@@ -7,6 +7,9 @@ Singleton {
     id: root
 
     property bool launcherOpen: false
+    property bool launchpadOpen: false
+    // An app is being dragged out of the Launchpad (toward the dock).
+    property bool launchpadDragging: false
     property bool controlCenterOpen: false
     property bool notificationCenterOpen: false
 
@@ -26,6 +29,7 @@ Singleton {
 
     function closeAll() {
         launcherOpen = false;
+        launchpadOpen = false;
         controlCenterOpen = false;
         notificationCenterOpen = false;
         menu = "";
@@ -64,6 +68,7 @@ Singleton {
     function dismiss(name) {
         _dismissedAt[name] = Date.now();
         if (name === "launcher") launcherOpen = false;
+        else if (name === "launchpad") launchpadOpen = false;
         else if (name === "controlcenter") controlCenterOpen = false;
         else if (name === "notifications") notificationCenterOpen = false;
     }
@@ -82,6 +87,14 @@ Singleton {
         closeAll();
         _pinScreen(screenName);
         launcherOpen = v;
+    }
+
+    function toggleLaunchpad(screenName) {
+        if (!launchpadOpen && _justDismissed("launchpad")) return;
+        const v = !launchpadOpen;
+        closeAll();
+        _pinScreen(screenName);
+        launchpadOpen = v;
     }
 
     function toggleControlCenter(screenName) {
