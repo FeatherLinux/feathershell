@@ -20,7 +20,7 @@ in the top bar, and a dock sits at the bottom.
 
 ## Build
 
-Needs Qt 6.8+, KDE Frameworks 6 (Config, CoreAddons, GlobalAccel,
+Needs Qt 6.8+, KDE Frameworks 6 (CoreAddons, GlobalAccel,
 NetworkManagerQt, Kirigami, BluezQt), PulseAudioQt, KDecoration3, KWin,
 `org.kde.taskmanager` (plasma-workspace), Quickshell, and the Inter font.
 
