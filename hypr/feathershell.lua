@@ -33,7 +33,7 @@ hl.config({
         gaps_out    = 12,
     },
     decoration = {
-        rounding = 12,
+        rounding = 8,   -- also how far the title bar overlaps the window (see hyprbars.lua)
         shadow = {
             enabled        = true,
             range          = 30,

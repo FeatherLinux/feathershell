@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Builds the hyprbars plugin against the installed Hyprland headers
+# Builds the hyprbars plugin (with FeatherShell's patch) against the installed Hyprland headers
 # (this Hyprland build has no hyprpm) and installs it to ~/.local/lib/hyprland.
 set -euo pipefail
+script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 ver=$(pkg-config --modversion hyprland)
 src="${XDG_CACHE_HOME:-$HOME/.cache}/feathershell/hyprland-plugins"
@@ -9,6 +10,7 @@ dest="$HOME/.local/lib/hyprland"
 
 echo ":: Hyprland $ver"
 if [[ -d "$src/.git" ]]; then
+    git -C "$src" checkout --quiet -- .   # drop the previous patch
     git -C "$src" fetch --tags --quiet
 else
     git clone --quiet https://github.com/hyprwm/hyprland-plugins "$src"
@@ -26,6 +28,11 @@ else
     git -C "$src" checkout --quiet main
     git -C "$src" pull --quiet --ff-only
 fi
+
+# FeatherShell patch: bar_cover_corners draws the bar over the window's rounded
+# top corners, so the bar meets the content on a straight edge like macOS.
+git -C "$src" apply "$script_dir/hyprbars-cover-corners.patch"
+echo ":: applied hyprbars-cover-corners.patch"
 
 make -C "$src/hyprbars" all
 mkdir -p "$dest"

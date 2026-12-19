@@ -13,7 +13,7 @@ hl.config({
     plugin = {
         hyprbars = {
             enabled                    = true,
-            bar_height                 = 30,
+            bar_height                 = 24,   -- visible height is this + decoration.rounding
             bar_color                  = "rgb(ececec)",
             ["col.text"]               = "rgb(4d4d4d)",
             bar_text_size              = 10,
@@ -23,6 +23,10 @@ hl.config({
             bar_buttons_alignment      = "left",
             bar_part_of_window         = true,
             bar_precedence_over_border = true,
+            -- FeatherShell patch: draw the bar over the window's rounded top
+            -- corners so bar and content meet on a straight edge (hides the
+            -- top `decoration.rounding` px of each window)
+            bar_cover_corners          = true,
             bar_padding                = 12,
             bar_button_padding         = 8,
             icon_on_hover              = true,
