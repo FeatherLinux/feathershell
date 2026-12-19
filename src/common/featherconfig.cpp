@@ -2,11 +2,15 @@
 
 #include <KConfigGroup>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QLoggingCategory>
 #include <QStandardPaths>
 #include <QTimer>
+
+Q_LOGGING_CATEGORY(lcConfig, "feathershell.config", QtWarningMsg)
 
 FeatherConfig *FeatherConfig::instance()
 {
@@ -27,31 +31,61 @@ QString FeatherConfig::filePath()
 FeatherConfig::FeatherConfig(QObject *parent)
     : QObject(parent)
     , m_config(KSharedConfig::openConfig(filePath(), KConfig::SimpleConfig))
-    , m_watcher(new QFileSystemWatcher(this))
+    , m_watcher(nullptr)
     , m_reload(new QTimer(this))
 {
     m_reload->setSingleShot(true);
     m_reload->setInterval(50);
     connect(m_reload, &QTimer::timeout, this, [this] {
-        m_config->reparseConfiguration();
         watch();
+        // The folder changes for every app's config; only our file matters.
+        const QByteArray now = stamp();
+        if (now == m_stamp)
+            return;
+        m_stamp = now;
+        qCDebug(lcConfig) << "reloading" << filePath();
+        m_config->reparseConfiguration();
         Q_EMIT changed();
     });
     // KConfig saves by writing a new file and renaming it over the old one,
-    // so watch the folder as well as the file.
-    connect(m_watcher, &QFileSystemWatcher::fileChanged, m_reload, qOverload<>(&QTimer::start));
-    connect(m_watcher, &QFileSystemWatcher::directoryChanged, m_reload, qOverload<>(&QTimer::start));
-    watch();
+    // so watch the folder as well as the file. Don't postpone a pending
+    // reload: a busy folder could otherwise delay it forever.
+    m_stamp = stamp();
+
+    // The platform theme creates this before the app has an event loop, and
+    // a file watcher made then never delivers anything: start it once the
+    // loop runs (queued calls wait for it).
+    QMetaObject::invokeMethod(this, [this] {
+        m_watcher = new QFileSystemWatcher(this);
+        auto schedule = [this] {
+            if (!m_reload->isActive())
+                m_reload->start();
+        };
+        connect(m_watcher, &QFileSystemWatcher::fileChanged, this, schedule);
+        connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, schedule);
+        watch();
+        schedule(); // catch a change made before we were watching
+    }, Qt::QueuedConnection);
 }
 
 void FeatherConfig::watch()
 {
+    if (!m_watcher)
+        return;
     const QFileInfo fi(filePath());
     QDir().mkpath(fi.absolutePath());
     if (!m_watcher->directories().contains(fi.absolutePath()))
         m_watcher->addPath(fi.absolutePath());
     if (fi.exists() && !m_watcher->files().contains(fi.absoluteFilePath()))
         m_watcher->addPath(fi.absoluteFilePath());
+}
+
+QByteArray FeatherConfig::stamp() const
+{
+    const QFileInfo fi(filePath());
+    if (!fi.exists())
+        return {};
+    return QByteArray::number(fi.lastModified().toMSecsSinceEpoch()) + '/' + QByteArray::number(fi.size());
 }
 
 template<typename T>
@@ -68,6 +102,7 @@ void FeatherConfig::write(const char *group, const char *key, const T &value)
         return;
     g.writeEntry(key, value);
     m_config->sync();
+    m_stamp = stamp(); // our own write: already up to date
     Q_EMIT changed();
 }
 

@@ -53,8 +53,10 @@ private:
     template<typename T> T read(const char *group, const char *key, const T &def) const;
     template<typename T> void write(const char *group, const char *key, const T &value);
     void watch();
+    QByteArray stamp() const;
 
     KSharedConfig::Ptr m_config;
     QFileSystemWatcher *m_watcher;
     QTimer *m_reload;
+    QByteArray m_stamp; // mtime + size of the file when last read
 };

@@ -22,6 +22,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 add_subdirectory(src/common)        # settings file + palette, shared by everything below
 add_subdirectory(src/decoration)    # org.feathershell.decoration (KWin window decoration)
 add_subdirectory(src/qml)           # org.feathershell QML module (shell services, global menu)
+add_subdirectory(src/platformtheme) # Qt platform theme: makes Qt apps follow FeatherShell settings
 add_subdirectory(session)           # login session scripts
 
 # The Quickshell shell itself is plain QML.

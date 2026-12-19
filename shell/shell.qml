@@ -67,7 +67,8 @@ ShellRoot {
         function state(): string {
             return JSON.stringify({ menu: ShellState.menu, menuScreen: ShellState.menuScreen,
                 focused: ShellState.focusedScreen, screens: Quickshell.screens.map(s => s.name),
-                activeApp: Windows.activeAppId, menuService: Windows.activeMenuService });
+                activeApp: Windows.activeAppId, menuService: Windows.activeMenuService,
+                dark: FeatherSettings.darkMode, themeDark: Theme.dark });
         }
         // e.g. `debug openMenu global-0` opens the focused app's first menu
         function openMenu(name: string): void { ShellState.debugNoGrab = name !== ""; ShellState.toggleMenu(name, ShellState.focusedScreen); }

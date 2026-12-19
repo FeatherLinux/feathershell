@@ -1,5 +1,10 @@
 #include "featherpalette.h"
 
+#include <QDir>
+#include <QFile>
+#include <QSaveFile>
+#include <QStandardPaths>
+
 namespace FeatherPalette
 {
 
@@ -68,6 +73,55 @@ QColor titleText(bool dark, bool active)
 QColor titleSeparator(bool dark)
 {
     return dark ? QColor(0, 0, 0, 120) : QColor(0, 0, 0, 30);
+}
+
+QString colorSchemeFile(bool dark, const QColor &accent)
+{
+    const QPalette p = palette(dark, accent);
+    auto c = [](const QColor &col) {
+        return QStringLiteral("%1,%2,%3").arg(col.red()).arg(col.green()).arg(col.blue());
+    };
+    const QColor negative(0xff, 0x45, 0x3a), neutral(0xff, 0x9f, 0x0a), positive(0x30, 0xd1, 0x58);
+
+    auto group = [&](const QString &name, const QColor &bg, const QColor &bgAlt, const QColor &fg) {
+        return QStringLiteral("[Colors:%1]\n"
+                              "BackgroundNormal=%2\nBackgroundAlternate=%3\n"
+                              "ForegroundNormal=%4\nForegroundInactive=%5\nForegroundActive=%6\n"
+                              "ForegroundLink=%6\nForegroundVisited=%7\n"
+                              "ForegroundNegative=%8\nForegroundNeutral=%9\nForegroundPositive=%10\n"
+                              "DecorationFocus=%6\nDecorationHover=%6\n\n")
+            .arg(name, c(bg), c(bgAlt), c(fg), c(p.color(QPalette::PlaceholderText)), c(accent), c(accent.darker(120)),
+                 c(negative), c(neutral))
+            .arg(c(positive));
+    };
+
+    const QString name = dark ? QStringLiteral("FeatherDark") : QStringLiteral("FeatherLight");
+    QString text = QStringLiteral("[General]\nColorScheme=%1\nName=Feather %2\n\n[KDE]\ncontrast=4\n\n"
+                                  "[ColorEffects:Inactive]\nEnable=false\n\n[ColorEffects:Disabled]\nEnable=false\n\n")
+                       .arg(name, dark ? QStringLiteral("Dark") : QStringLiteral("Light"));
+    const QColor text1 = p.color(QPalette::Text);
+    text += group(QStringLiteral("Window"), p.color(QPalette::Window), p.color(QPalette::AlternateBase), text1);
+    text += group(QStringLiteral("View"), p.color(QPalette::Base), p.color(QPalette::AlternateBase), text1);
+    text += group(QStringLiteral("Button"), p.color(QPalette::Button), p.color(QPalette::Midlight), text1);
+    text += group(QStringLiteral("Header"), p.color(QPalette::Window), p.color(QPalette::Window), text1);
+    text += group(QStringLiteral("Selection"), accent, accent.darker(110), Qt::white);
+    text += group(QStringLiteral("Tooltip"), p.color(QPalette::ToolTipBase), p.color(QPalette::ToolTipBase), p.color(QPalette::ToolTipText));
+    text += group(QStringLiteral("Complementary"), QColor(0x1e, 0x1e, 0x1e), QColor(0x2a, 0x2a, 0x2c), QColor(0xf5, 0xf5, 0xf7));
+
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (dir.isEmpty())
+        dir = QDir::tempPath();
+    dir += QStringLiteral("/feathershell");
+    QDir().mkpath(dir);
+    const QString path = QStringLiteral("%1/%2-%3.colors").arg(dir, name, accent.name().mid(1));
+    if (!QFile::exists(path)) {
+        QSaveFile f(path);
+        if (f.open(QIODevice::WriteOnly)) {
+            f.write(text.toUtf8());
+            f.commit();
+        }
+    }
+    return path;
 }
 
 }
