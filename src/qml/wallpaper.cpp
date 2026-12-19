@@ -74,13 +74,9 @@ QString Wallpaper::resolve(const QString &path, bool dark, int targetWidth)
 
 QString Wallpaper::defaultPath()
 {
-    // FeatherLinux can ship its own default; otherwise use KDE's.
-    for (const QString &name : {QStringLiteral("feathershell/wallpapers/default"), QStringLiteral("wallpapers/Next")}) {
-        const QString dir = QStandardPaths::locate(QStandardPaths::GenericDataLocation, name, QStandardPaths::LocateDirectory);
-        if (!dir.isEmpty())
-            return dir;
-    }
-    return {};
+    // FeatherShell's own wallpaper (built from wallpapers/ in the repo).
+    return QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("feathershell/wallpapers/Feather"),
+                                  QStandardPaths::LocateDirectory);
 }
 
 static int screenWidth()
@@ -136,7 +132,10 @@ void Wallpaper::scan()
     m_scanned = true;
     m_available.clear();
     QSet<QString> seen;
-    const QStringList roots = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("wallpapers"), QStandardPaths::LocateDirectory);
+    // FeatherShell's own wallpapers first, then any others installed
+    // (~/.local/share/wallpapers, other desktops' collections).
+    QStringList roots = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("feathershell/wallpapers"), QStandardPaths::LocateDirectory);
+    roots += QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("wallpapers"), QStandardPaths::LocateDirectory);
     for (const QString &root : roots) {
         for (const QFileInfo &fi : QDir(root).entryInfoList(QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot, QDir::Name | QDir::IgnoreCase)) {
             const QString path = fi.absoluteFilePath();
@@ -167,6 +166,13 @@ void Wallpaper::scan()
                                            {QStringLiteral("hasDark"), hasDark}});
         }
     }
+    // The default wallpaper goes first.
+    const QString def = defaultPath();
+    for (int k = 0; k < m_available.size(); ++k)
+        if (m_available[k].toMap().value(QStringLiteral("path")).toString() == def) {
+            m_available.move(k, 0);
+            break;
+        }
 }
 
 void Wallpaper::addImage(const QUrl &file)

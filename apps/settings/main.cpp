@@ -11,7 +11,7 @@ int main(int argc, char *argv[])
     app.setApplicationDisplayName(QStringLiteral("Settings"));
     app.setOrganizationDomain(QStringLiteral("feathershell.org"));
     app.setDesktopFileName(QStringLiteral("org.feathershell.settings"));
-    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-system")));
+    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("org.feathershell.settings")));
 
     // `feathershell-settings about` opens straight to that page.
     const QStringList args = app.arguments();

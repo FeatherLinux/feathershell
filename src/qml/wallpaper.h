@@ -26,6 +26,8 @@ class Wallpaper : public QObject
     Q_PROPERTY(bool dimInDarkMode READ dimInDarkMode WRITE setDimInDarkMode NOTIFY changed)
     // The image file to show now (follows dark mode for packages with a dark variant).
     Q_PROPERTY(QUrl source READ source NOTIFY changed)
+    // The wallpaper used while path is empty.
+    Q_PROPERTY(QString defaultPath READ defaultPath CONSTANT)
     // [{ path, name, preview (url), hasDark }]
     Q_PROPERTY(QVariantList available READ available NOTIFY availableChanged)
 

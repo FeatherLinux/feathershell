@@ -13,7 +13,7 @@ Page {
     function selected(path) {
         return isImage && (Wallpaper.path === path || (Wallpaper.path === "" && path === defaultPath));
     }
-    readonly property string defaultPath: Wallpaper.available.find(w => w.path.endsWith("/wallpapers/Next"))?.path ?? ""
+    readonly property string defaultPath: Wallpaper.defaultPath
 
     // What's on the desktop now
     Group {

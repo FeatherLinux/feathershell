@@ -15,6 +15,7 @@ in the top bar, and a dock sits at the bottom.
 | `src/platformtheme/` | Qt platform theme: makes every Qt app follow FeatherShell's colors, fonts and dialogs | `QT_QPA_PLATFORMTHEME=feathershell` |
 | `src/common/` | Settings (QSettings), color palette and data paths, shared by all of the above; Qt only | — |
 | `apps/settings/` | FeatherShell Settings | `org.feathershell.settings` |
+| `wallpapers/` | FeatherShell's wallpapers (Feather, Drift, Dunes), drawn by a generator at build time | — |
 | `session/` | Login session: `startfeathershell`, `feathershell-session`, login screen entry | — |
 | `dev/` | Scripts to run a session in a window while developing | — |
 
@@ -65,6 +66,8 @@ This adds **FeatherShell** to the login screen's session list.
 | Shell | `/usr/share/feathershell/shell` | data |
 | FeatherUI and other plain-QML modules | `/usr/share/feathershell/qml/org/feathershell/ui` | data; QML needs the folder path to match the import name |
 | KWin first-run settings | `/usr/share/feathershell/kwin` | data |
+| Wallpapers | `/usr/share/feathershell/wallpapers` | data; light and dark versions, KDE package layout |
+| App icons | `/usr/share/icons/hicolor/scalable/apps/` | where icon themes look |
 
 Data is found through `XDG_DATA_DIRS` (`FeatherPaths` in `src/common`), so a
 build tree can stand in for an install.
