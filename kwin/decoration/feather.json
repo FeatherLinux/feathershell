@@ -1,8 +1,8 @@
 {
     "KPlugin": {
         "Description": "macOS-style title bars with traffic-light buttons on the left",
-        "Id": "org.kde.feather",
-        "Name": "Feather"
+        "Id": "org.feathershell.decoration",
+        "Name": "FeatherShell"
     },
     "org.kde.kdecoration3": {
         "blur": false,

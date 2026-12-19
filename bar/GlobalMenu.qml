@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import FeatherShell
+import org.feathershell
 import qs
 import qs.services
 import qs.widgets

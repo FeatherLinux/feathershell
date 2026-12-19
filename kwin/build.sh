@@ -10,5 +10,5 @@ for part in decoration plugin; do
     cmake --build "$here/$part/build" -j"$(nproc)"
 done
 echo ":: done"
-echo "   decoration: $here/decoration/build/plugins/org.kde.kdecoration3/org.kde.feather.so"
-echo "   qml module: $here/plugin/build/qml/FeatherShell"
+echo "   decoration: $here/decoration/build/plugins/org.kde.kdecoration3/org.feathershell.decoration.so"
+echo "   qml module: $here/plugin/build/qml/org/feathershell"

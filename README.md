@@ -60,6 +60,36 @@ How minimize works: there is no real minimize in Hyprland, so the yellow button 
 
 Window actions use Hyprland 0.57's Lua dispatchers, e.g. `hyprctl dispatch "hl.dsp.window.close()"`.
 
+## KWin + Qt6 (FeatherLinux)
+
+FeatherShell's main target is KWin. The Hyprland setup still works (branch
+`master`, and this branch detects Hyprland at runtime), but new work goes here.
+
+Custom components use the `org.feathershell` namespace:
+
+| Part | Path | Name |
+|---|---|---|
+| Window decoration (KDecoration3, C++) | `kwin/decoration` | `org.feathershell.decoration` |
+| QML module: global menu (Qt6, C++) | `kwin/plugin` | `import org.feathershell` |
+
+```sh
+./kwin/build.sh          # builds both (needs cmake, extra-cmake-modules, kdecoration, qt6-base)
+./bin/feathershell       # runs the shell with the QML module on the import path
+```
+
+To use the decoration, point KWin at it in `kwinrc`:
+
+```ini
+[org.kde.kdecoration2]
+library=org.feathershell.decoration
+```
+
+(KWin finds it through `QT_PLUGIN_PATH`, e.g. `kwin/decoration/build/plugins`, until it is installed system-wide.)
+
+On KWin the bar shows the focused Qt/KDE app's own menus. Keyboard shortcuts
+aren't registered by the shell there yet; bind keys in System Settings to
+`qs -c feathershell ipc call launcher toggle` (or `controlcenter`, `notifications`).
+
 ## Test without leaving your desktop
 
 Hyprland can run nested in a window inside another Wayland session. Save this as `/tmp/fs-test.lua`

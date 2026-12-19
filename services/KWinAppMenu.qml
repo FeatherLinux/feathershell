@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import FeatherShell
+import org.feathershell
 
 // Instantiates the AppMenuRegistrar singleton at startup (KWin only).
 Scope {
