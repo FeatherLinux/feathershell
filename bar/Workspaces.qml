@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import qs
+import qs.services
 
 // Small dots for this monitor's workspaces; the active one is a pill.
 RowLayout {
@@ -26,7 +27,7 @@ RowLayout {
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -4
-                onClicked: Hyprland.dispatch("workspace " + parent.modelData.id)
+                onClicked: Windows.focusWorkspace(parent.modelData.id)
             }
         }
     }

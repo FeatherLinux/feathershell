@@ -78,14 +78,14 @@ PopupWindow {
                             anchors.leftMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             text: entry.modelData.text ?? ""
-                            color: !entry.enabled_ ? Theme.textDim : hover.containsMouse ? Theme.onAccent : Theme.text
+                            color: !entry.enabled_ ? Theme.textDim : hover.containsMouse ? Theme.textOnAccent : Theme.text
                         }
                         Label {
                             anchors.right: parent.right
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             text: entry.modelData.shortcut ?? ""
-                            color: hover.containsMouse && entry.enabled_ ? Theme.onAccent : Theme.textDim
+                            color: hover.containsMouse && entry.enabled_ ? Theme.textOnAccent : Theme.textDim
                         }
 
                         MouseArea {

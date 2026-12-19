@@ -43,7 +43,7 @@ Singleton {
             property JsonObject commands: JsonObject {
                 property string settings: "systemsettings"
                 property string lock: "loginctl lock-session"
-                property string logout: "hyprctl dispatch exit"
+                property string logout: "hyprctl dispatch 'hl.dsp.exit()'"
                 property string sleep: "systemctl suspend"
                 property string restart: "systemctl reboot"
                 property string shutdown: "systemctl poweroff"

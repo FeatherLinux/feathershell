@@ -9,12 +9,12 @@ import qs.widgets
 
 // Notification history plus a date header, opened by clicking the clock (Super+N).
 LazyLoader {
-    active: State.notificationCenterOpen
+    active: ShellState.notificationCenterOpen
 
     PanelWindow {
         id: win
 
-        screen: State.screenByName(State.overlayScreen)
+        screen: ShellState.screenByName(ShellState.overlayScreen)
         anchors { top: true; right: true; bottom: true }
         margins { top: 4; right: 4; bottom: 8 }
         exclusionMode: ExclusionMode.Normal
@@ -28,7 +28,7 @@ LazyLoader {
         HyprlandFocusGrab {
             active: true
             windows: [win]
-            onCleared: State.dismiss("notifications")
+            onCleared: ShellState.dismiss("notifications")
         }
 
         SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -37,7 +37,7 @@ LazyLoader {
             anchors.fill: parent
             anchors.margins: 12
             focus: true
-            Keys.onEscapePressed: State.notificationCenterOpen = false
+            Keys.onEscapePressed: ShellState.notificationCenterOpen = false
 
             ColumnLayout {
                 anchors.fill: parent

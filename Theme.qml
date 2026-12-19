@@ -32,9 +32,9 @@ Singleton {
     readonly property color separator: dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.1)
     readonly property color shadow: Qt.rgba(0, 0, 0, dark ? 0.5 : 0.25)
     readonly property color accent: "#0a84ff"
-    readonly property color onAccent: "#ffffff"
+    readonly property color textOnAccent: "#ffffff"
 
-    // Traffic lights (kept in sync with hypr/feathershell.conf)
+    // Traffic lights (kept in sync with hypr/hyprbars.lua)
     readonly property color close: "#ff5f57"
     readonly property color minimize: "#febc2e"
     readonly property color zoom: "#28c840"

@@ -83,7 +83,7 @@ RowLayout {
     HoverButton {
         Layout.preferredWidth: 28
         Layout.preferredHeight: 22
-        onClicked: State.toggleControlCenter(root.screenName)
+        onClicked: ShellState.toggleControlCenter(root.screenName)
         Icon { anchors.centerIn: parent; name: Network.icon; size: 17 }
     }
 
@@ -102,8 +102,8 @@ RowLayout {
     HoverButton {
         Layout.preferredWidth: 28
         Layout.preferredHeight: 22
-        active: State.controlCenterOpen
-        onClicked: State.toggleControlCenter(root.screenName)
+        active: ShellState.controlCenterOpen
+        onClicked: ShellState.toggleControlCenter(root.screenName)
         Icon { anchors.centerIn: parent; name: "toggle_on"; size: 18 }
     }
 
@@ -111,8 +111,8 @@ RowLayout {
     HoverButton {
         Layout.preferredHeight: 22
         Layout.preferredWidth: clockLabel.implicitWidth + 16
-        active: State.notificationCenterOpen
-        onClicked: State.toggleNotificationCenter(root.screenName)
+        active: ShellState.notificationCenterOpen
+        onClicked: ShellState.toggleNotificationCenter(root.screenName)
 
         SystemClock { id: clock; precision: SystemClock.Minutes }
         Label {

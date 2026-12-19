@@ -17,7 +17,7 @@
   "commands": {
     "settings": "systemsettings",
     "lock": "loginctl lock-session",
-    "logout": "hyprctl dispatch exit",
+    "logout": "hyprctl dispatch 'hl.dsp.exit()'",
     "sleep": "systemctl suspend",
     "restart": "systemctl reboot",
     "shutdown": "systemctl poweroff",

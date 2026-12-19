@@ -85,7 +85,7 @@ Item {
     }
 
     function launch() {
-        if (trash) { State.run("xdg-open trash:/"); return; }
+        if (trash) { ShellState.run("xdg-open trash:/"); return; }
         if (app.entry) {
             app.entry.execute();
             if (!running) bounceAnim.restart();
@@ -106,7 +106,7 @@ Item {
 
     readonly property var menuItems: {
         if (trash) return [{ text: "Open", action: () => launch() },
-                           { text: "Empty Trash", action: () => State.run("gio trash --empty") }];
+                           { text: "Empty Trash", action: () => ShellState.run("gio trash --empty") }];
         const items = windows.map(w => ({
             text: (Windows.isMinimized(w) ? "◇ " : "") + (w.title || name),
             action: () => Windows.focus(w)

@@ -39,33 +39,43 @@ Singleton {
         return toplevels.filter(t => sameApp(appIdOf(t), appId));
     }
 
+    // Hyprland 0.57 dispatches are Lua expressions (hl.dsp.*).
+    function dispatch(expr) {
+        Hyprland.dispatch(expr);
+    }
+    function sel(t) {
+        return `'address:${addr(t)}'`;
+    }
+
     function focus(t) {
         if (isMinimized(t)) restore(t);
-        else Hyprland.dispatch("focuswindow address:" + addr(t));
+        else dispatch(`hl.dsp.focus({ window = ${sel(t)} })`);
     }
 
     function restore(t) {
         const ws = Hyprland.focusedWorkspace?.id ?? 1;
-        Hyprland.dispatch(`movetoworkspace ${ws},address:${addr(t)}`);
+        dispatch(`hl.dsp.window.move({ workspace = ${ws}, window = ${sel(t)} })`);
+        dispatch(`hl.dsp.focus({ window = ${sel(t)} })`);
     }
 
     function minimize(t) {
-        Hyprland.dispatch(`movetoworkspacesilent ${minimizedWorkspace},address:${addr(t)}`);
+        dispatch(`hl.dsp.window.move({ workspace = '${minimizedWorkspace}', follow = false, window = ${sel(t)} })`);
     }
 
     function close(t) {
-        Hyprland.dispatch("closewindow address:" + addr(t));
+        dispatch(`hl.dsp.window.close({ window = ${sel(t)} })`);
     }
 
     // Active-window actions used by the bar's Window menu.
     function minimizeActive() {
-        Hyprland.dispatch(`movetoworkspacesilent ${minimizedWorkspace}`);
+        dispatch(`hl.dsp.window.move({ workspace = '${minimizedWorkspace}', follow = false })`);
     }
-    function zoomActive() { Hyprland.dispatch("fullscreen 1"); }
-    function fullscreenActive() { Hyprland.dispatch("fullscreen 0"); }
-    function floatActive() { Hyprland.dispatch("togglefloating"); }
-    function centerActive() { Hyprland.dispatch("centerwindow"); }
-    function closeActive() { Hyprland.dispatch("killactive"); }
+    function zoomActive() { dispatch("hl.dsp.window.fullscreen({ mode = 'maximized' })"); }
+    function fullscreenActive() { dispatch("hl.dsp.window.fullscreen()"); }
+    function floatActive() { dispatch("hl.dsp.window.float({ action = 'toggle' })"); }
+    function centerActive() { dispatch("hl.dsp.window.center()"); }
+    function closeActive() { dispatch("hl.dsp.window.close()"); }
+    function focusWorkspace(id) { dispatch(`hl.dsp.focus({ workspace = ${id} })`); }
 
     function quitApp(appId) {
         for (const t of windowsFor(appId)) close(t);

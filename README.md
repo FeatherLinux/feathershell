@@ -14,10 +14,10 @@ A macOS-style desktop shell for **Hyprland**, built with [Quickshell](https://qu
 ```sh
 ./install.sh --deps            # pacman: quickshell, Inter, Material Symbols, brightnessctl, ...
 ./scripts/build-hyprbars.sh    # builds the traffic-light plugin against your Hyprland
-./install.sh --hypr            # links the shell and sources hypr/feathershell.conf
+./install.sh --hypr            # links the shell and loads hypr/feathershell.lua from hyprland.lua
 ```
 
-Then remove `exec-once = waybar` from `~/.config/hypr/autostart.conf` and restart Hyprland.
+Hyprland 0.57+ only reads `~/.config/hypr/hyprland.lua`; the old `hyprland.conf` format is gone. Restart Hyprland after installing.
 To run it by hand: `qs -c feathershell`.
 
 ## Configure
@@ -38,7 +38,7 @@ Edit `config.json`. Changes apply live.
 | bind | action |
 | --- | --- |
 | `Super+Space` | launcher |
-| `Super+C` | Control Center |
+| `Super+A` | Control Center |
 | `Super+N` | notification center |
 | `Super+Shift+M` | show minimized windows |
 
@@ -48,11 +48,25 @@ Edit `config.json`. Changes apply live.
 
 ```
 shell.qml          entry: bars and docks per screen, overlays, shortcuts, IPC
-Config/Theme/State singletons: config.json, design tokens, which popup is open
+Config/Theme/ShellState singletons: config.json, design tokens, which popup is open
 services/          Audio, Brightness, Network, Bluetooth, Media, Notifs, Apps, Windows
 bar/ dock/ controlcenter/ launcher/ notifications/ widgets/
-hypr/feathershell.conf   blur layer rules, hyprbars traffic lights, binds, autostart
+hypr/feathershell.lua    blur layer rule, Mac-like windows, binds, autostart
+hypr/hyprbars.lua        traffic-light buttons (loaded when hyprbars.so is built)
 ```
 
 How minimize works: there is no real minimize in Hyprland, so the yellow button moves the window to
 `special:minimized`. The dock dims apps whose windows are all there, and clicking the icon brings them back.
+
+Window actions use Hyprland 0.57's Lua dispatchers, e.g. `hyprctl dispatch "hl.dsp.window.close()"`.
+
+## Test without leaving your desktop
+
+Hyprland can run nested in a window inside another Wayland session. Save this as `/tmp/fs-test.lua`
+(adjust the path) and run `Hyprland -c /tmp/fs-test.lua`:
+
+```lua
+hl.monitor({ output = "", mode = "1600x1000", position = "auto", scale = 1 })
+hl.on("hyprland.start", function() hl.exec_cmd("kitty") end)
+dofile(os.getenv("HOME") .. "/projects/feathershell/hypr/feathershell.lua")
+```

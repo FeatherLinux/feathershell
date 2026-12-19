@@ -34,7 +34,7 @@ Item {
                 anchors.centerIn: parent
                 name: root.icon
                 size: 17
-                color: root.on ? Theme.onAccent : Theme.text
+                color: root.on ? Theme.textOnAccent : Theme.text
             }
             MouseArea {
                 anchors.fill: parent

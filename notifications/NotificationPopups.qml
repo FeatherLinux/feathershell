@@ -9,8 +9,8 @@ import qs.services
 PanelWindow {
     id: win
 
-    screen: State.screenByName(State.focusedScreen)
-    visible: Notifs.popups.length > 0 && !State.notificationCenterOpen
+    screen: ShellState.screenByName(ShellState.focusedScreen)
+    visible: Notifs.popups.length > 0 && !ShellState.notificationCenterOpen
     anchors { top: true; right: true }
     margins { top: 4; right: 4 }
     exclusionMode: ExclusionMode.Normal

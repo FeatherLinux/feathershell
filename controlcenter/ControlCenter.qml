@@ -9,12 +9,12 @@ import qs.widgets
 
 // Control Center panel, top right under the bar.
 LazyLoader {
-    active: State.controlCenterOpen
+    active: ShellState.controlCenterOpen
 
     PanelWindow {
         id: win
 
-        screen: State.screenByName(State.overlayScreen)
+        screen: ShellState.screenByName(ShellState.overlayScreen)
         anchors { top: true; right: true }
         margins { top: 4; right: 4 }
         exclusionMode: ExclusionMode.Normal
@@ -29,7 +29,7 @@ LazyLoader {
         HyprlandFocusGrab {
             active: true
             windows: [win]
-            onCleared: State.dismiss("controlcenter")
+            onCleared: ShellState.dismiss("controlcenter")
         }
 
         GlassRect {
@@ -37,7 +37,7 @@ LazyLoader {
             anchors.margins: 12
             radius: Theme.radiusLarge
             focus: true
-            Keys.onEscapePressed: State.controlCenterOpen = false
+            Keys.onEscapePressed: ShellState.controlCenterOpen = false
 
             ColumnLayout {
                 id: layout
@@ -119,7 +119,7 @@ LazyLoader {
                                     compact: true
                                     icon: "search"
                                     title: "Search"
-                                    onToggled: State.toggleLauncher(State.overlayScreen)
+                                    onToggled: ShellState.toggleLauncher(ShellState.overlayScreen)
                                 }
                             }
                             Tile {
@@ -131,7 +131,7 @@ LazyLoader {
                                     compact: true
                                     icon: "lock"
                                     title: "Lock"
-                                    onToggled: { State.closeAll(); State.run(Config.commands.lock); }
+                                    onToggled: { ShellState.closeAll(); ShellState.run(Config.commands.lock); }
                                 }
                             }
                         }

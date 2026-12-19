@@ -14,8 +14,10 @@ else
     git clone --quiet https://github.com/hyprwm/hyprland-plugins "$src"
 fi
 
-# Use the newest plugin tag that matches this Hyprland version, else main.
-tag=$(git -C "$src" tag --list "v${ver}*" | sort -V | tail -n1)
+# Use the plugin tag for this exact Hyprland version, else the newest tag for
+# the same major.minor (e.g. v0.57.0 for Hyprland 0.57.2), else main.
+tag=$(git -C "$src" tag --list "v${ver}" | tail -n1)
+[[ -n "$tag" ]] || tag=$(git -C "$src" tag --list "v${ver%.*}.*" | sort -V | tail -n1)
 if [[ -n "$tag" ]]; then
     echo ":: checking out $tag"
     git -C "$src" checkout --quiet "$tag"

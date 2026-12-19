@@ -6,18 +6,18 @@ MenuPopup {
     readonly property var cmd: Config.commands
     menuWidth: 230
     items: [
-        { text: "About This Computer", action: () => State.run(cmd.about) },
+        { text: "About This Computer", action: () => ShellState.run(cmd.about) },
         { separator: true },
-        { text: "System Settings…", action: () => State.run(cmd.settings) },
-        { text: "Control Center", shortcut: "⌘C", action: () => State.toggleControlCenter() },
+        { text: "System Settings…", action: () => ShellState.run(cmd.settings) },
+        { text: "Control Center", action: () => ShellState.toggleControlCenter() },
         { separator: true },
-        { text: "Force Quit Active App", action: () => State.run("hyprctl kill") },
+        { text: "Force Quit Active App", action: () => ShellState.run("hyprctl kill") },
         { separator: true },
-        { text: "Sleep", action: () => State.run(cmd.sleep) },
-        { text: "Restart…", action: () => State.run(cmd.restart) },
-        { text: "Shut Down…", action: () => State.run(cmd.shutdown) },
+        { text: "Sleep", action: () => ShellState.run(cmd.sleep) },
+        { text: "Restart…", action: () => ShellState.run(cmd.restart) },
+        { text: "Shut Down…", action: () => ShellState.run(cmd.shutdown) },
         { separator: true },
-        { text: "Lock Screen", action: () => State.run(cmd.lock) },
-        { text: "Log Out", action: () => State.run(cmd.logout) }
+        { text: "Lock Screen", action: () => ShellState.run(cmd.lock) },
+        { text: "Log Out", action: () => ShellState.run(cmd.logout) }
     ]
 }

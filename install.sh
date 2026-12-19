@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # FeatherShell installer.
 #   ./install.sh           link the shell into ~/.config/quickshell/feathershell
-#   ./install.sh --hypr    also add the Hyprland snippet to hyprland.conf
+#   ./install.sh --hypr    also load hypr/feathershell.lua from ~/.config/hypr/hyprland.lua
 #   ./install.sh --deps    also install the required packages with pacman
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 qsdir="$HOME/.config/quickshell"
-hyprconf="$HOME/.config/hypr/hyprland.conf"
+hyprconf="$HOME/.config/hypr/hyprland.lua"
 
 for arg in "$@"; do
     case "$arg" in
@@ -29,16 +29,23 @@ ln -sfn "$here" "$qsdir/feathershell"
 echo ":: linked $qsdir/feathershell -> $here"
 
 if [[ "${want_hypr:-0}" == 1 ]]; then
-    line="source = $here/hypr/feathershell.conf"
-    if grep -qxF "$line" "$hyprconf"; then
-        echo ":: hyprland.conf already sources FeatherShell"
+    # Hyprland 0.57+ only reads Lua configs.
+    if [[ ! -f "$hyprconf" ]]; then
+        echo "!! $hyprconf not found." >&2
+        [[ -f "$HOME/.config/hypr/hyperland.lua" ]] && \
+            echo "!! Found hyperland.lua (misspelled). Rename it to hyprland.lua so Hyprland loads it, then re-run." >&2
+        exit 1
+    fi
+    line="dofile(\"$here/hypr/feathershell.lua\")"
+    if grep -qF "$here/hypr/feathershell.lua" "$hyprconf"; then
+        echo ":: hyprland.lua already loads FeatherShell"
     else
         cp "$hyprconf" "$hyprconf.bak.$(date +%s)"
-        printf '\n# FeatherShell\n%s\n' "$line" >> "$hyprconf"
+        printf '\n-- FeatherShell (keep this last)\n%s\n' "$line" >> "$hyprconf"
         echo ":: added FeatherShell to $hyprconf (backup saved next to it)"
     fi
-    if grep -qE '^\s*exec-once\s*=\s*waybar' "$HOME/.config/hypr/"*.conf 2>/dev/null; then
-        echo "!! waybar is still autostarted; comment out 'exec-once = waybar' in autostart.conf"
+    if grep -rqs "waybar" "$HOME/.config/hypr/"*.lua "$HOME/.config/hypr/modules/" 2>/dev/null; then
+        echo "!! waybar is still started by your Hyprland config; remove it so it doesn't cover the menu bar"
     fi
     [[ -f "$HOME/.local/lib/hyprland/hyprbars.so" ]] || \
         echo "!! hyprbars not built yet: run ./scripts/build-hyprbars.sh for the traffic-light buttons"

@@ -35,33 +35,43 @@ ShellRoot {
         appid: "feathershell"
         name: "launcher"
         description: "Toggle the app launcher"
-        onPressed: State.toggleLauncher()
+        onPressed: ShellState.toggleLauncher()
     }
     GlobalShortcut {
         appid: "feathershell"
         name: "controlcenter"
         description: "Toggle Control Center"
-        onPressed: State.toggleControlCenter()
+        onPressed: ShellState.toggleControlCenter()
     }
     GlobalShortcut {
         appid: "feathershell"
         name: "notifications"
         description: "Toggle the notification center"
-        onPressed: State.toggleNotificationCenter()
+        onPressed: ShellState.toggleNotificationCenter()
     }
 
     // CLI: qs -c feathershell ipc call launcher toggle
     IpcHandler {
         target: "launcher"
-        function toggle(): void { State.toggleLauncher(); }
+        function toggle(): void { ShellState.toggleLauncher(); }
     }
     IpcHandler {
         target: "controlcenter"
-        function toggle(): void { State.toggleControlCenter(); }
+        function toggle(): void { ShellState.toggleControlCenter(); }
     }
     IpcHandler {
         target: "notifications"
-        function toggle(): void { State.toggleNotificationCenter(); }
+        function toggle(): void { ShellState.toggleNotificationCenter(); }
         function dnd(): void { Notifs.dnd = !Notifs.dnd; }
+    }
+
+    IpcHandler {
+        target: "debug"
+        function toplevels(): string {
+            return JSON.stringify(Windows.toplevels.map(t => ({
+                addr: t.address, app: Windows.appIdOf(t), title: t.title,
+                ws: t.workspace?.name ?? null, wl: t.wayland?.appId ?? null
+            })));
+        }
     }
 }

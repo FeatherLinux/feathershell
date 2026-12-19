@@ -9,12 +9,12 @@ import qs.widgets
 
 // Spotlight-style app search. Super+Space toggles it, Esc closes it, Enter launches.
 LazyLoader {
-    active: State.launcherOpen
+    active: ShellState.launcherOpen
 
     PanelWindow {
         id: win
 
-        screen: State.screenByName(State.overlayScreen)
+        screen: ShellState.screenByName(ShellState.overlayScreen)
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
@@ -30,14 +30,14 @@ LazyLoader {
         function launchSelected() {
             const app = results[selected];
             if (!app) return;
-            State.launcherOpen = false;
+            ShellState.launcherOpen = false;
             Apps.launch(app);
         }
 
         // Click outside to close
         MouseArea {
             anchors.fill: parent
-            onClicked: State.launcherOpen = false
+            onClicked: ShellState.launcherOpen = false
         }
 
         GlassRect {
@@ -71,7 +71,7 @@ LazyLoader {
                         focus: true
                         color: Theme.text
                         selectionColor: Theme.accent
-                        selectedTextColor: Theme.onAccent
+                        selectedTextColor: Theme.textOnAccent
                         font.family: Theme.font
                         font.pixelSize: 22
                         font.weight: Font.Light
@@ -85,7 +85,7 @@ LazyLoader {
                             font: input.font
                         }
 
-                        Keys.onEscapePressed: State.launcherOpen = false
+                        Keys.onEscapePressed: ShellState.launcherOpen = false
                         Keys.onReturnPressed: win.launchSelected()
                         Keys.onEnterPressed: win.launchSelected()
                         Keys.onUpPressed: win.selected = Math.max(0, win.selected - 1)
@@ -141,7 +141,7 @@ LazyLoader {
                                     Layout.fillWidth: true
                                     text: row.modelData.name
                                     font.pixelSize: 14
-                                    color: row.current ? Theme.onAccent : Theme.text
+                                    color: row.current ? Theme.textOnAccent : Theme.text
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -154,7 +154,7 @@ LazyLoader {
                             Label {
                                 visible: row.current
                                 text: "↩"
-                                color: Theme.onAccent
+                                color: Theme.textOnAccent
                             }
                         }
 

@@ -46,8 +46,8 @@ PanelWindow {
             id: logoBtn
             Layout.preferredWidth: 34
             Layout.preferredHeight: 22
-            active: State.menu === "feather" && State.menuScreen === bar.screenName
-            onClicked: State.toggleMenu("feather", bar.screenName)
+            active: ShellState.menu === "feather" && ShellState.menuScreen === bar.screenName
+            onClicked: ShellState.toggleMenu("feather", bar.screenName)
             FeatherLogo { anchors.centerIn: parent; width: 15; height: 15 }
         }
 
@@ -72,7 +72,7 @@ PanelWindow {
     FeatherMenu {
         anchorItem: logoBtn
         barWindow: bar
-        open: State.menu === "feather" && State.menuScreen === bar.screenName
-        onDismissed: if (State.menu === "feather") State.menu = ""
+        open: ShellState.menu === "feather" && ShellState.menuScreen === bar.screenName
+        onDismissed: if (ShellState.menu === "feather") ShellState.menu = ""
     }
 }
